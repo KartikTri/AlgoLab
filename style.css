@@ -1,0 +1,64 @@
+body {
+    background-color: #121212;
+    color: white;
+}
+
+h1 {
+    color: #38bdf8;
+}
+.algorithm-card {
+    background-color: #1e293b;
+    padding: 20px;
+    margin: 15px;
+    border-radius: 10px;
+}
+
+#bubble-sort {
+    border: 2px solid cyan;
+}
+
+h2 {
+    color: #38bdf8;
+}
+.flex-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+    gap: 20px;
+}
+
+.flex-item {
+    background-color: #312e81;
+    padding: 30px;
+    border-radius: 12px;
+}
+/* CSS Positioning Demo */
+
+.position-demo {
+    margin: 40px 15px;
+}
+
+.position-container {
+    position: relative;
+    background-color: #1e293b;
+    padding: 35px;
+    margin-top: 25px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+}
+
+.position-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background-color: #0891b2;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.position-info {
+    margin-top: 25px;
+}
