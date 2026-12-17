@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AlgoLab is an interactive playground for exploring data structures and algorithms.">
+    <title>AlgoLab | See the Logic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a class="nav-brand" href="index.html"><span class="brand-mark">A</span> AlgoLab</a>
+        <div class="nav-links">
+            <a class="active" href="index.html">Home</a>
+            <a href="#data-structures">Data Structures</a>
+            <a href="#algorithms">Algorithms</a>
+            <a href="#visualiser">Visualiser</a>
+        </div>
+        <span class="nav-status"><span class="status-dot"></span> IN DEVELOPMENT</span>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-copy">
+            <p class="eyebrow">AN INTERACTIVE DSA PLAYGROUND</p>
+            <h1>Understand the logic.<br><span>Not just the code.</span></h1>
+            <p class="hero-description">Explore data structures and algorithms through clear visualisations, step-by-step execution and hands-on experimentation.</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="#data-structures">Explore topics <span aria-hidden="true">→</span></a>
+                <a class="text-link" href="#visualiser">Try the visualiser</a>
+            </div>
+        </div>
+        <div class="hero-visual" aria-label="Illustration of an array with highlighted values">
+            <div class="visual-label">ARRAY / 06 ELEMENTS</div>
+            <div class="array-visual">
+                <div class="array-cell"><span>00</span>12</div>
+                <div class="array-cell"><span>01</span>08</div>
+                <div class="array-cell is-active"><span>02</span>23</div>
+                <div class="array-cell"><span>03</span>04</div>
+                <div class="array-cell"><span>04</span>16</div>
+                <div class="array-cell"><span>05</span>11</div>
+            </div>
+            <div class="visual-caption"><span class="caption-line"></span> ELEMENT UNDER COMPARISON</div>
+            <div class="visual-index">i = 2&nbsp;&nbsp; / &nbsp;&nbsp;value = 23</div>
+        </div>
+        <div class="hero-meta"><span>01 / LEARN</span><span>02 / VISUALISE</span><span>03 / EXPERIMENT</span></div>
+    </header>
+
+    <main>
+        <section class="content-section" id="data-structures">
+            <div class="section-heading">
+                <div><p class="eyebrow">01 / FOUNDATIONS</p><h2>Data structures</h2></div>
+                <p class="section-intro">Learn how data is organised, stored and accessed.</p>
+            </div>
+            <div class="topic-grid">
+                <article class="topic-card"><span class="card-number">DS / 01</span><h3>Arrays</h3><p>Understand indexed collections and common array operations.</p><a href="#visualiser" class="card-link">Explore topic <span>↗</span></a></article>
+                <article class="topic-card"><span class="card-number">DS / 02</span><h3>Linked Lists</h3><p>See how nodes connect to form a dynamic data structure.</p><a href="#data-structures" class="card-link">Coming next <span>↗</span></a></article>
+                <article class="topic-card"><span class="card-number">DS / 03</span><h3>Stacks</h3><p>Explore the last-in, first-out principle through examples.</p><a href="#data-structures" class="card-link">Coming next <span>↗</span></a></article>
+                <article class="topic-card"><span class="card-number">DS / 04</span><h3>Queues</h3><p>Understand first-in, first-out ordering and its operations.</p><a href="#data-structures" class="card-link">Coming next <span>↗</span></a></article>
+                <article class="topic-card"><span class="card-number">DS / 05</span><h3>Trees</h3><p>Explore hierarchical data and relationships between nodes.</p><a href="#data-structures" class="card-link">Coming next <span>↗</span></a></article>
+                <article class="topic-card"><span class="card-number">DS / 06</span><h3>Graphs</h3><p>Discover vertices, edges and ways to represent connections.</p><a href="#data-structures" class="card-link">Coming next <span>↗</span></a></article>
+            </div>
+        </section>
+
+        <section class="content-section" id="algorithms">
+            <div class="section-heading">
+                <div><p class="eyebrow">02 / PROBLEM SOLVING</p><h2>Algorithms</h2></div>
+                <p class="section-intro">Break a problem into steps and watch a solution take shape.</p>
+            </div>
+            <div class="algorithm-grid">
+                <article class="algorithm-card" id="bubble-sort"><div class="algorithm-topline"><span>SORTING</span><span>ALG / 01</span></div><h3>Bubble Sort</h3><p>Compare adjacent elements and move them into order, one pass at a time.</p><a href="#visualiser" class="card-link">Open visualiser <span>↗</span></a></article>
+                <article class="algorithm-card"><div class="algorithm-topline"><span>SORTING</span><span>ALG / 02</span></div><h3>Selection Sort</h3><p>Repeatedly select the smallest remaining element and place it correctly.</p><a href="#algorithms" class="card-link">Coming next <span>↗</span></a></article>
+                <article class="algorithm-card"><div class="algorithm-topline"><span>SORTING</span><span>ALG / 03</span></div><h3>Insertion Sort</h3><p>Build a sorted sequence by inserting each new element into position.</p><a href="#algorithms" class="card-link">Coming next <span>↗</span></a></article>
+                <article class="algorithm-card"><div class="algorithm-topline"><span>SEARCHING</span><span>ALG / 04</span></div><h3>Searching</h3><p>Study how an algorithm locates a target value within a collection.</p><a href="#algorithms" class="card-link">Coming next <span>↗</span></a></article>
+            </div>
+        </section>
+
+        <section class="content-section visualiser-section" id="visualiser">
+            <div class="section-heading">
+                <div><p class="eyebrow">03 / INTERACTIVE LAB</p><h2>Array visualiser</h2></div>
+                <p class="section-intro">Set up an array and choose a sorting method to begin experimenting.</p>
+            </div>
+            <form class="visualiser-form">
+                <div class="form-field array-field">
+                    <label for="arrayInput">ARRAY ELEMENTS</label>
+                    <input type="text" id="arrayInput" placeholder="12, 8, 23, 4, 16, 11">
+                    <small>Separate each number with a comma.</small>
+                </div>
+                <div class="form-field">
+                    <label for="algorithm">ALGORITHM</label>
+                    <select id="algorithm">
+                        <option value="bubble">Bubble Sort</option>
+                        <option value="selection">Selection Sort</option>
+                        <option value="insertion">Insertion Sort</option>
+                    </select>
+                </div>
+                <button class="button button-primary generate-button" type="button">Generate array <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="form-note">The visualiser controls are a work in progress. Interactive sorting will be added in a later development step.</p>
+        </section>
+
+        <section class="content-section practice-section">
+            <div class="section-heading">
+                <div><p class="eyebrow">04 / LAYOUT PLAYGROUND</p><h2>Visual experiments</h2></div>
+                <p class="section-intro">A small space for testing layout concepts while building AlgoLab.</p>
+            </div>
+            <div class="experiment-grid">
+                <div class="experiment-panel">
+                    <span class="card-number">FLEX / 01</span><h3>Flexbox layout</h3>
+                    <div class="flex-container"><div class="flex-item">ARRAYS</div><div class="flex-item">STACKS</div><div class="flex-item">QUEUES</div></div>
+                </div>
+                <div class="experiment-panel position-demo">
+                    <span class="card-number">POSITION / 02</span><h3>Positioning</h3>
+                    <div class="position-container"><span class="position-badge">NOTE</span><p>Positioned elements can be placed relative to a containing element.</p></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="nav-brand" href="index.html"><span class="brand-mark">A</span> AlgoLab</a>
+        <p>See the Logic. Understand the Algorithm.</p>
+        <span>© 2026 ALGOLAB</span>
+    </footer>
+</body>
+</html>
