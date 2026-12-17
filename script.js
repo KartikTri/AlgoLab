@@ -1,10 +1,12 @@
 // ============================================
-// ALGOLAB - ARRAY & BUBBLE SORT VISUALISER
+// ALGOLAB — ARRAY SORTING VISUALISER
+// Bubble Sort + Selection Sort
 // ============================================
 
 
-// 1. HTML ELEMENTS
+// 1. DOM ELEMENTS
 
+const arrayForm = document.getElementById("arrayForm");
 const arrayInput = document.getElementById("arrayInput");
 const arraySize = document.getElementById("arraySize");
 const arraySizeValue = document.getElementById("arraySizeValue");
@@ -14,17 +16,27 @@ const arrayStage = document.getElementById("arrayStage");
 const arrayCount = document.getElementById("arrayCount");
 const arrayMessage = document.getElementById("arrayMessage");
 
+const algorithmSelect = document.getElementById("algorithmSelect");
 const startSortButton = document.getElementById("startSort");
 const pauseSortButton = document.getElementById("pauseSort");
 const resetSortButton = document.getElementById("resetSort");
 const sortSpeed = document.getElementById("sortSpeed");
 const sortStatus = document.getElementById("sortStatus");
 
+const stepCounter = document.getElementById("stepCounter");
+const comparisonCounter = document.getElementById("comparisonCounter");
+const swapCounter = document.getElementById("swapCounter");
 
-// 2. VARIABLES
+const bestComplexity = document.getElementById("bestComplexity");
+const averageComplexity = document.getElementById("averageComplexity");
+const worstComplexity = document.getElementById("worstComplexity");
+const spaceComplexity = document.getElementById("spaceComplexity");
 
-let currentArray = [];
-let originalArray = [];
+
+// 2. STATE
+
+let currentArray = [12, 8, 23, 4, 16, 11, 19, 7];
+let originalArray = [...currentArray];
 
 let sortingSteps = [];
 let currentStep = 0;
@@ -34,14 +46,79 @@ let sortTimer = null;
 let isSorting = false;
 let isPaused = false;
 
+let comparisonCount = 0;
+let swapCount = 0;
 
-// 3. RENDER ARRAY
 
-function renderArray(values, comparing = [], sorted = []) {
+// 3. HELPERS
+
+function getAlgorithmName() {
+    return algorithmSelect.value === "selection"
+        ? "Selection Sort"
+        : "Bubble Sort";
+}
+
+
+function updateStartButtonLabel() {
+    startSortButton.textContent = `Start ${getAlgorithmName()} →`;
+}
+
+
+function updateComplexity() {
+
+    const isSelection = algorithmSelect.value === "selection";
+
+    bestComplexity.textContent = isSelection ? "O(n²)" : "O(n)";
+    averageComplexity.textContent = "O(n²)";
+    worstComplexity.textContent = "O(n²)";
+    spaceComplexity.textContent = "O(1)";
+}
+
+
+function updateCounters() {
+
+    stepCounter.textContent =
+        `STEP ${currentStep} / ${sortingSteps.length}`;
+
+    comparisonCounter.textContent =
+        `COMPARISONS: ${comparisonCount}`;
+
+    swapCounter.textContent =
+        `SWAPS: ${swapCount}`;
+}
+
+
+function setInputState(disabled) {
+
+    arrayInput.disabled = disabled;
+    arraySize.disabled = disabled;
+    generateArrayButton.disabled = disabled;
+    algorithmSelect.disabled = disabled;
+}
+
+
+function stopAnimation() {
+
+    if (sortTimer !== null) {
+        clearTimeout(sortTimer);
+        sortTimer = null;
+    }
+}
+
+
+// 4. ARRAY RENDERING
+
+function renderArray(
+    values,
+    comparing = [],
+    sorted = [],
+    swapping = [],
+    minimumIndex = null
+) {
 
     arrayStage.innerHTML = "";
 
-    if (values.length === 0) {
+    if (!values || values.length === 0) {
 
         arrayCount.textContent = "0 ELEMENTS";
 
@@ -53,6 +130,7 @@ function renderArray(values, comparing = [], sorted = []) {
 
     const maximum = Math.max(...values);
     const minimum = Math.min(...values);
+
     const range = maximum - minimum || 1;
 
     values.forEach((value, index) => {
@@ -72,58 +150,35 @@ function renderArray(values, comparing = [], sorted = []) {
         bar.textContent = value;
 
         if (sorted.includes(index)) {
-
             bar.classList.add("is-sorted");
+        }
 
-        } else if (comparing.includes(index)) {
+        if (swapping.includes(index)) {
+            bar.classList.add("is-swapping");
+        }
 
+        if (comparing.includes(index)) {
             bar.classList.add("is-comparing");
+        }
 
+        if (minimumIndex === index) {
+            bar.classList.add("is-minimum");
         }
 
         const label = document.createElement("span");
-
         label.className = "array-bar-index";
         label.textContent = index;
 
         item.append(bar, label);
 
         arrayStage.appendChild(item);
-
     });
 
     arrayCount.textContent = `${values.length} ELEMENTS`;
-
 }
 
 
-// 4. ENABLE / DISABLE INPUTS
-
-function setInputState(disabled) {
-
-    arrayInput.disabled = disabled;
-    arraySize.disabled = disabled;
-    generateArrayButton.disabled = disabled;
-
-}
-
-
-// 5. STOP ANIMATION
-
-function stopAnimation() {
-
-    if (sortTimer !== null) {
-
-        clearTimeout(sortTimer);
-
-    }
-
-    sortTimer = null;
-
-}
-
-
-// 6. GENERATE RANDOM ARRAY
+// 5. ARRAY INPUT
 
 function generateRandomArray() {
 
@@ -140,17 +195,16 @@ function generateRandomArray() {
 
     arrayInput.value = "";
 
+    clearSortState();
+
     renderArray(currentArray);
 
     arrayMessage.textContent =
         "Random array generated successfully.";
 
     sortStatus.textContent = "Ready to sort.";
-
 }
 
-
-// 7. CUSTOM ARRAY INPUT
 
 function useCustomArray() {
 
@@ -168,16 +222,17 @@ function useCustomArray() {
 
     const parts = raw.split(",").map(value => value.trim());
 
-    if (
-        parts.length < 2 ||
-        parts.length > 20 ||
-        parts.some(value =>
-            value === "" || !Number.isFinite(Number(value))
-        )
-    ) {
+    const valid =
+        parts.length >= 2 &&
+        parts.length <= 20 &&
+        parts.every(
+            value => value !== "" && Number.isFinite(Number(value))
+        );
+
+    if (!valid) {
 
         arrayMessage.textContent =
-            "Please enter 2–20 valid numbers.";
+            "Please enter 2–20 valid numbers separated by commas.";
 
         return;
     }
@@ -186,17 +241,45 @@ function useCustomArray() {
 
     originalArray = [...currentArray];
 
+    clearSortState();
+
     renderArray(currentArray);
 
     arrayMessage.textContent =
         "Custom array loaded successfully.";
 
     sortStatus.textContent = "Ready to sort.";
-
 }
 
 
-// 8. CREATE BUBBLE SORT STEPS
+// 6. RESET COUNTERS / STATE
+
+function clearSortState() {
+
+    stopAnimation();
+
+    sortingSteps = [];
+
+    currentStep = 0;
+
+    comparisonCount = 0;
+    swapCount = 0;
+
+    isSorting = false;
+    isPaused = false;
+
+    setInputState(false);
+
+    startSortButton.disabled = false;
+    pauseSortButton.disabled = true;
+
+    updateStartButtonLabel();
+
+    updateCounters();
+}
+
+
+// 7. BUBBLE SORT STEP GENERATOR
 
 function createBubbleSortSteps(values) {
 
@@ -204,31 +287,33 @@ function createBubbleSortSteps(values) {
 
     const steps = [];
 
-    for (let i = 0; i < arr.length - 1; i++) {
+    const n = arr.length;
+
+    for (let i = 0; i < n - 1; i++) {
 
         let swapped = false;
 
-        for (let j = 0; j < arr.length - i - 1; j++) {
+        for (let j = 0; j < n - i - 1; j++) {
 
-            // Comparison
+            const sorted = Array.from(
+                { length: i },
+                (_, k) => n - 1 - k
+            );
 
             steps.push({
+
+                type: "compare",
 
                 array: [...arr],
 
                 comparing: [j, j + 1],
 
-                sorted: Array.from(
-                    { length: i },
-                    (_, k) => arr.length - 1 - k
-                ),
+                sorted,
 
-                message: `Comparing ${arr[j]} and ${arr[j + 1]}`
+                message: `Comparing ${arr[j]} and ${arr[j + 1]}.`
 
             });
 
-
-            // Swap
 
             if (arr[j] > arr[j + 1]) {
 
@@ -239,30 +324,27 @@ function createBubbleSortSteps(values) {
 
                 steps.push({
 
+                    type: "swap",
+
                     array: [...arr],
 
                     comparing: [j, j + 1],
 
-                    sorted: Array.from(
-                        { length: i },
-                        (_, k) => arr.length - 1 - k
-                    ),
+                    sorted,
 
-                    message: `Swapped ${arr[j + 1]} and ${arr[j]}`
+                    message: `Swapped ${arr[j]} and ${arr[j + 1]}.`
 
                 });
-
             }
-
         }
 
         if (!swapped) break;
-
     }
 
-    // Final sorted array
 
     steps.push({
+
+        type: "complete",
 
         array: [...arr],
 
@@ -270,16 +352,182 @@ function createBubbleSortSteps(values) {
 
         sorted: arr.map((_, index) => index),
 
-        message: "Array sorted successfully!"
+        message: "Bubble Sort completed successfully."
 
     });
 
-    return steps;
 
+    return steps;
 }
 
 
-// 9. PLAY SORTING ANIMATION
+// 8. SELECTION SORT STEP GENERATOR
+
+function createSelectionSortSteps(values) {
+
+    const arr = [...values];
+
+    const steps = [];
+
+    const n = arr.length;
+
+
+    for (let i = 0; i < n - 1; i++) {
+
+        let minIndex = i;
+
+
+        // Starting minimum
+
+        steps.push({
+
+            type: "minimum",
+
+            array: [...arr],
+
+            comparing: [],
+
+            sorted: Array.from(
+                { length: i },
+                (_, k) => k
+            ),
+
+            minimumIndex: minIndex,
+
+            message:
+                `Starting pass ${i + 1}. Current minimum is ${arr[minIndex]}.`
+
+        });
+
+
+        // Find minimum element
+
+        for (let j = i + 1; j < n; j++) {
+
+            steps.push({
+
+                type: "compare",
+
+                array: [...arr],
+
+                comparing: [minIndex, j],
+
+                sorted: Array.from(
+                    { length: i },
+                    (_, k) => k
+                ),
+
+                minimumIndex: minIndex,
+
+                message:
+                    `Comparing current minimum ${arr[minIndex]} with ${arr[j]}.`
+
+            });
+
+
+            if (arr[j] < arr[minIndex]) {
+
+                minIndex = j;
+
+                steps.push({
+
+                    type: "minimum",
+
+                    array: [...arr],
+
+                    comparing: [j],
+
+                    sorted: Array.from(
+                        { length: i },
+                        (_, k) => k
+                    ),
+
+                    minimumIndex: minIndex,
+
+                    message:
+                        `New minimum found: ${arr[minIndex]}.`
+
+                });
+            }
+        }
+
+
+        // Swap minimum with current position
+
+        if (minIndex !== i) {
+
+            const oldValue = arr[i];
+
+            [arr[i], arr[minIndex]] =
+                [arr[minIndex], arr[i]];
+
+            steps.push({
+
+                type: "swap",
+
+                array: [...arr],
+
+                comparing: [i, minIndex],
+
+                sorted: Array.from(
+                    { length: i },
+                    (_, k) => k
+                ),
+
+                minimumIndex: null,
+
+                message:
+                    `Placed ${arr[i]} at position ${i}; moved ${oldValue} to position ${minIndex}.`
+
+            });
+
+        } else {
+
+            steps.push({
+
+                type: "minimum",
+
+                array: [...arr],
+
+                comparing: [i],
+
+                sorted: Array.from(
+                    { length: i },
+                    (_, k) => k
+                ),
+
+                minimumIndex: i,
+
+                message:
+                    `${arr[i]} is already the smallest element in this section.`
+
+            });
+        }
+    }
+
+
+    steps.push({
+
+        type: "complete",
+
+        array: [...arr],
+
+        comparing: [],
+
+        sorted: arr.map((_, index) => index),
+
+        minimumIndex: null,
+
+        message: "Selection Sort completed successfully."
+
+    });
+
+
+    return steps;
+}
+
+
+// 9. ANIMATION PLAYER
 
 function playSort() {
 
@@ -290,34 +538,62 @@ function playSort() {
         return;
     }
 
+
     const step = sortingSteps[currentStep];
 
+
+    if (step.type === "compare") {
+        comparisonCount++;
+    }
+
+    if (step.type === "swap") {
+        swapCount++;
+    }
+
+
     renderArray(
+
         step.array,
-        step.comparing,
-        step.sorted
+
+        step.comparing || [],
+
+        step.sorted || [],
+
+        step.type === "swap"
+            ? (step.comparing || [])
+            : [],
+
+        step.minimumIndex ?? null
+
     );
+
+
+    currentStep++;
+
+    updateCounters();
 
     sortStatus.textContent = step.message;
 
-    currentStep++;
 
     const speed = Number(sortSpeed.value);
 
     const delay = 1100 - speed * 180;
 
     sortTimer = setTimeout(playSort, delay);
-
 }
 
 
-// 10. START / RESUME BUBBLE SORT
+// 10. START / RESUME
 
-function startBubbleSort() {
+function startSorting() {
+
+    // Resume sorting
 
     if (isPaused) {
 
         isPaused = false;
+
+        startSortButton.disabled = true;
 
         startSortButton.textContent = "Sorting...";
 
@@ -328,7 +604,9 @@ function startBubbleSort() {
         return;
     }
 
+
     if (isSorting) return;
+
 
     if (currentArray.length < 2) {
 
@@ -338,32 +616,53 @@ function startBubbleSort() {
         return;
     }
 
+
     originalArray = [...currentArray];
 
-    sortingSteps = createBubbleSortSteps(originalArray);
+
+    if (algorithmSelect.value === "selection") {
+
+        sortingSteps =
+            createSelectionSortSteps(originalArray);
+
+    } else {
+
+        sortingSteps =
+            createBubbleSortSteps(originalArray);
+    }
+
 
     currentStep = 0;
 
-    isSorting = true;
+    comparisonCount = 0;
+    swapCount = 0;
 
+    isSorting = true;
     isPaused = false;
+
 
     setInputState(true);
 
     startSortButton.disabled = true;
 
+    startSortButton.textContent = "Sorting...";
+
     pauseSortButton.disabled = false;
 
-    sortStatus.textContent = "Bubble Sort started.";
+
+    updateCounters();
+
+    sortStatus.textContent =
+        `${getAlgorithmName()} started.`;
+
 
     playSort();
-
 }
 
 
-// 11. PAUSE SORTING
+// 11. PAUSE
 
-function pauseBubbleSort() {
+function pauseSorting() {
 
     if (!isSorting || isPaused) return;
 
@@ -378,71 +677,88 @@ function pauseBubbleSort() {
     pauseSortButton.disabled = true;
 
     sortStatus.textContent = "Sorting paused.";
-
 }
 
 
-// 12. FINISH SORTING
+// 12. FINISH
 
 function finishSort() {
 
     stopAnimation();
 
     isSorting = false;
-
     isPaused = false;
 
     setInputState(false);
 
-    startSortButton.disabled = false;
 
-    startSortButton.textContent = "Start Bubble Sort →";
+    currentArray = [
+        ...sortingSteps[sortingSteps.length - 1].array
+    ];
+
+
+    renderArray(
+        currentArray,
+        [],
+        currentArray.map((_, index) => index)
+    );
+
+
+    startSortButton.disabled = false;
 
     pauseSortButton.disabled = true;
 
-    currentArray = [...sortingSteps[sortingSteps.length - 1].array];
+    updateStartButtonLabel();
 
-    sortStatus.textContent = "Bubble Sort completed!";
-
+    sortStatus.textContent =
+        `${getAlgorithmName()} completed successfully.`;
 }
 
 
-// 13. RESET SORTING
+// 13. RESET
 
-function resetBubbleSort() {
+function resetSorting() {
 
     stopAnimation();
 
     isSorting = false;
-
     isPaused = false;
 
     currentStep = 0;
 
-    setInputState(false);
+    comparisonCount = 0;
+    swapCount = 0;
 
-    startSortButton.disabled = false;
+    sortingSteps = [];
 
-    startSortButton.textContent = "Start Bubble Sort →";
-
-    pauseSortButton.disabled = true;
 
     currentArray = [...originalArray];
 
     renderArray(currentArray);
 
+
+    setInputState(false);
+
+    startSortButton.disabled = false;
+
+    pauseSortButton.disabled = true;
+
+    updateStartButtonLabel();
+
+    updateCounters();
+
     sortStatus.textContent =
         "Array reset. Ready to sort.";
-
 }
 
 
-// 14. BUTTON EVENT LISTENERS
+// 14. EVENT LISTENERS
 
 generateArrayButton.addEventListener(
     "click",
     generateRandomArray
 );
+
 
 arraySize.addEventListener("input", () => {
 
@@ -450,42 +766,60 @@ arraySize.addEventListener("input", () => {
 
 });
 
-arrayInput.addEventListener("keydown", event => {
 
-    if (event.key === "Enter") {
+arrayForm.addEventListener("submit", event => {
 
-        event.preventDefault();
+    event.preventDefault();
 
-        useCustomArray();
-
-    }
+    useCustomArray();
 
 });
 
-arrayInput.addEventListener("change", useCustomArray);
 
 startSortButton.addEventListener(
     "click",
-    startBubbleSort
+    startSorting
 );
+
 
 pauseSortButton.addEventListener(
     "click",
-    pauseBubbleSort
+    pauseSorting
 );
+
 
 resetSortButton.addEventListener(
     "click",
-    resetBubbleSort
+    resetSorting
 );
 
 
-// 15. INITIAL ARRAY
+algorithmSelect.addEventListener("change", () => {
 
-currentArray = [12, 8, 23, 4, 16, 11, 19, 7];
+    if (isSorting) {
+        resetSorting();
+    }
 
-originalArray = [...currentArray];
+    updateStartButtonLabel();
+
+    updateComplexity();
+
+    sortStatus.textContent =
+        `${getAlgorithmName()} selected.`;
+
+});
+
+
+// 15. INITIALISE
+
+arraySizeValue.textContent = arraySize.value;
 
 renderArray(currentArray);
+
+updateStartButtonLabel();
+
+updateComplexity();
+
+updateCounters();
 
 pauseSortButton.disabled = true;

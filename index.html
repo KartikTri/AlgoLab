@@ -12,9 +12,9 @@
 </head>
 <body>
     <nav class="site-nav" aria-label="Main navigation">
-        <a class="nav-brand" href="index.html"><span class="brand-mark">A</span> AlgoLab</a>
+        <a class="nav-brand" href="#top"><span class="brand-mark">A</span> AlgoLab</a>
         <div class="nav-links">
-            <a class="active" href="index.html">Home</a>
+            <a class="active" href="#top">Home</a>
             <a href="#data-structures">Data Structures</a>
             <a href="#algorithms">Algorithms</a>
             <a href="#visualiser">Visualiser</a>
@@ -22,7 +22,7 @@
         <span class="nav-status"><span class="status-dot"></span> IN DEVELOPMENT</span>
     </nav>
 
-    <header class="hero">
+    <header class="hero" id="top">
         <div class="hero-copy">
             <p class="eyebrow">AN INTERACTIVE DSA PLAYGROUND</p>
             <h1>Understand the logic.<br><span>Not just the code.</span></h1>
@@ -71,7 +71,7 @@
             </div>
             <div class="algorithm-grid">
                 <article class="algorithm-card" id="bubble-sort"><div class="algorithm-topline"><span>SORTING</span><span>ALG / 01</span></div><h3>Bubble Sort</h3><p>Compare adjacent elements and move them into order, one pass at a time.</p><a href="#visualiser" class="card-link">Open visualiser <span>↗</span></a></article>
-                <article class="algorithm-card"><div class="algorithm-topline"><span>SORTING</span><span>ALG / 02</span></div><h3>Selection Sort</h3><p>Repeatedly select the smallest remaining element and place it correctly.</p><a href="#algorithms" class="card-link">Coming next <span>↗</span></a></article>
+                <article class="algorithm-card" id="selection-sort"><div class="algorithm-topline"><span>SORTING</span><span>ALG / 02</span></div><h3>Selection Sort</h3><p>Repeatedly select the smallest remaining element and place it correctly.</p><a href="#visualiser" class="card-link">Open visualiser <span>↗</span></a></article>
                 <article class="algorithm-card"><div class="algorithm-topline"><span>SORTING</span><span>ALG / 03</span></div><h3>Insertion Sort</h3><p>Build a sorted sequence by inserting each new element into position.</p><a href="#algorithms" class="card-link">Coming next <span>↗</span></a></article>
                 <article class="algorithm-card"><div class="algorithm-topline"><span>SEARCHING</span><span>ALG / 04</span></div><h3>Searching</h3><p>Study how an algorithm locates a target value within a collection.</p><a href="#algorithms" class="card-link">Coming next <span>↗</span></a></article>
             </div>
@@ -82,18 +82,19 @@
                 <div><p class="eyebrow">03 / INTERACTIVE LAB</p><h2>Array visualiser</h2></div>
                 <p class="section-intro">Set up an array and choose a sorting method to begin experimenting.</p>
             </div>
+
             <form class="visualiser-form" id="arrayForm">
                 <div class="form-field array-field">
                     <label for="arrayInput">CUSTOM ARRAY</label>
-                    <input type="text" id="arrayInput" placeholder="12, 8, 23, 4, 16, 11" aria-describedby="arrayHelp">
-                    <small id="arrayHelp">Enter numbers separated by commas (maximum 20).</small>
+                    <input type="text" id="arrayInput" placeholder="12, 8, 23, 4, 16, 11" aria-describedby="arrayHelp" autocomplete="off">
+                    <small id="arrayHelp">Enter 2–20 numbers separated by commas.</small>
                 </div>
                 <div class="form-field">
                     <label for="arraySize">ARRAY SIZE <output id="arraySizeValue">8</output></label>
-                    <input type="range" id="arraySize" min="3" max="20" value="8">
+                    <input type="range" id="arraySize" min="2" max="20" value="8">
                     <small>Used when generating a random array.</small>
                 </div>
-                <button class="button button-primary generate-button" id="generateArray" type="button" title="Generate a random array to start experimenting.">Generate array <span aria-hidden="true">→</span></button>
+                <button class="button button-primary generate-button" id="generateArray" type="button">Generate array <span aria-hidden="true">→</span></button>
             </form>
             <p class="form-note" id="arrayMessage" role="status" aria-live="polite">Generate a random array or enter your own values.</p>
 
@@ -105,7 +106,15 @@
                 <div class="bar-stage" id="arrayStage" aria-label="Array visualisation">
                     <p class="empty-state">Your array will appear here.</p>
                 </div>
+
                 <div class="algorithm-controls">
+                    <div class="algorithm-selector">
+                        <label for="algorithmSelect">SELECT ALGORITHM</label>
+                        <select id="algorithmSelect">
+                            <option value="bubble">Bubble Sort</option>
+                            <option value="selection">Selection Sort</option>
+                        </select>
+                    </div>
                     <div class="control-buttons">
                         <button id="startSort" class="button button-primary" type="button">Start Bubble Sort →</button>
                         <button id="pauseSort" class="button control-secondary" type="button" disabled>Pause</button>
@@ -116,8 +125,28 @@
                         <input type="range" id="sortSpeed" min="1" max="5" value="3">
                     </div>
                 </div>
+
                 <div class="algorithm-status" id="sortStatus" role="status" aria-live="polite">Ready to sort.</div>
-                <span><i></i> ARRAY VALUE</span><span>INDEX SHOWN BELOW EACH BAR</span></div>
+                <div class="array-legend">
+                    <span><i class="legend-value"></i> ARRAY VALUE</span>
+                    <span><i class="legend-compare"></i> COMPARISON</span>
+                    <span><i class="legend-swap"></i> SWAP</span>
+                    <span><i class="legend-minimum"></i> CURRENT MINIMUM</span>
+                    <span><i class="legend-sorted"></i> SORTED</span>
+                </div>
+            </div>
+
+            <div class="sort-progress">
+                <span id="stepCounter">STEP 0 / 0</span>
+                <span id="comparisonCounter">COMPARISONS: 0</span>
+                <span id="swapCounter">SWAPS: 0</span>
+            </div>
+
+            <div class="complexity-panel" aria-label="Algorithm time and space complexity">
+                <div><span>BEST CASE</span><strong id="bestComplexity">O(n)</strong></div>
+                <div><span>AVERAGE CASE</span><strong id="averageComplexity">O(n²)</strong></div>
+                <div><span>WORST CASE</span><strong id="worstComplexity">O(n²)</strong></div>
+                <div><span>SPACE</span><strong id="spaceComplexity">O(1)</strong></div>
             </div>
         </section>
 
@@ -140,10 +169,11 @@
     </main>
 
     <footer class="site-footer">
-        <a class="nav-brand" href="index.html"><span class="brand-mark">A</span> AlgoLab</a>
+        <a class="nav-brand" href="#top"><span class="brand-mark">A</span> AlgoLab</a>
         <p>See the Logic. Understand the Algorithm.</p>
         <span>© 2026 ALGOLAB</span>
     </footer>
+
     <script src="script.js"></script>
 </body>
 </html>
