@@ -82,23 +82,43 @@
                 <div><p class="eyebrow">03 / INTERACTIVE LAB</p><h2>Array visualiser</h2></div>
                 <p class="section-intro">Set up an array and choose a sorting method to begin experimenting.</p>
             </div>
-            <form class="visualiser-form">
+            <form class="visualiser-form" id="arrayForm">
                 <div class="form-field array-field">
-                    <label for="arrayInput">ARRAY ELEMENTS</label>
-                    <input type="text" id="arrayInput" placeholder="12, 8, 23, 4, 16, 11">
-                    <small>Separate each number with a comma.</small>
+                    <label for="arrayInput">CUSTOM ARRAY</label>
+                    <input type="text" id="arrayInput" placeholder="12, 8, 23, 4, 16, 11" aria-describedby="arrayHelp">
+                    <small id="arrayHelp">Enter numbers separated by commas (maximum 20).</small>
                 </div>
                 <div class="form-field">
-                    <label for="algorithm">ALGORITHM</label>
-                    <select id="algorithm">
-                        <option value="bubble">Bubble Sort</option>
-                        <option value="selection">Selection Sort</option>
-                        <option value="insertion">Insertion Sort</option>
-                    </select>
+                    <label for="arraySize">ARRAY SIZE <output id="arraySizeValue">8</output></label>
+                    <input type="range" id="arraySize" min="3" max="20" value="8">
+                    <small>Used when generating a random array.</small>
                 </div>
-                <button class="button button-primary generate-button" type="button">Generate array <span aria-hidden="true">→</span></button>
+                <button class="button button-primary generate-button" id="generateArray" type="button" title="Generate a random array to start experimenting.">Generate array <span aria-hidden="true">→</span></button>
             </form>
-            <p class="form-note">The visualiser controls are a work in progress. Interactive sorting will be added in a later development step.</p>
+            <p class="form-note" id="arrayMessage" role="status" aria-live="polite">Generate a random array or enter your own values.</p>
+
+            <div class="array-workspace">
+                <div class="array-workspace-top">
+                    <span class="visual-label">ARRAY / LIVE VIEW</span>
+                    <span class="array-count" id="arrayCount">0 ELEMENTS</span>
+                </div>
+                <div class="bar-stage" id="arrayStage" aria-label="Array visualisation">
+                    <p class="empty-state">Your array will appear here.</p>
+                </div>
+                <div class="algorithm-controls">
+                    <div class="control-buttons">
+                        <button id="startSort" class="button button-primary" type="button">Start Bubble Sort →</button>
+                        <button id="pauseSort" class="button control-secondary" type="button" disabled>Pause</button>
+                        <button id="resetSort" class="button control-secondary" type="button">Reset</button>
+                    </div>
+                    <div class="speed-control">
+                        <label for="sortSpeed">ANIMATION SPEED</label>
+                        <input type="range" id="sortSpeed" min="1" max="5" value="3">
+                    </div>
+                </div>
+                <div class="algorithm-status" id="sortStatus" role="status" aria-live="polite">Ready to sort.</div>
+                <span><i></i> ARRAY VALUE</span><span>INDEX SHOWN BELOW EACH BAR</span></div>
+            </div>
         </section>
 
         <section class="content-section practice-section">
@@ -124,5 +144,6 @@
         <p>See the Logic. Understand the Algorithm.</p>
         <span>© 2026 ALGOLAB</span>
     </footer>
+    <script src="script.js"></script>
 </body>
 </html>
