@@ -53,9 +53,16 @@ let swapCount = 0;
 // 3. HELPERS
 
 function getAlgorithmName() {
-    return algorithmSelect.value === "selection"
-        ? "Selection Sort"
-        : "Bubble Sort";
+
+    if (algorithmSelect.value === "selection") {
+        return "Selection Sort";
+    }
+
+    if (algorithmSelect.value === "insertion") {
+        return "Insertion Sort";
+    }
+
+    return "Bubble Sort";
 }
 
 
@@ -66,11 +73,28 @@ function updateStartButtonLabel() {
 
 function updateComplexity() {
 
-    const isSelection = algorithmSelect.value === "selection";
+    const algorithm = algorithmSelect.value;
 
-    bestComplexity.textContent = isSelection ? "O(n²)" : "O(n)";
-    averageComplexity.textContent = "O(n²)";
-    worstComplexity.textContent = "O(n²)";
+    if (algorithm === "bubble") {
+
+        bestComplexity.textContent = "O(n)";
+        averageComplexity.textContent = "O(n²)";
+        worstComplexity.textContent = "O(n²)";
+
+    } else if (algorithm === "selection") {
+
+        bestComplexity.textContent = "O(n²)";
+        averageComplexity.textContent = "O(n²)";
+        worstComplexity.textContent = "O(n²)";
+
+    } else {
+
+        bestComplexity.textContent = "O(n)";
+        averageComplexity.textContent = "O(n²)";
+        worstComplexity.textContent = "O(n²)";
+
+    }
+
     spaceComplexity.textContent = "O(1)";
 }
 
@@ -113,7 +137,8 @@ function renderArray(
     comparing = [],
     sorted = [],
     swapping = [],
-    minimumIndex = null
+    minimumIndex = null,
+    keyIndex = null
 ) {
 
     arrayStage.innerHTML = "";
@@ -164,6 +189,9 @@ function renderArray(
         if (minimumIndex === index) {
             bar.classList.add("is-minimum");
         }
+        if (keyIndex === index) {
+    bar.classList.add("is-minimum");
+}
 
         const label = document.createElement("span");
         label.className = "array-bar-index";
@@ -525,6 +553,139 @@ function createSelectionSortSteps(values) {
 
     return steps;
 }
+// 9. INSERTION SORT STEP GENERATOR
+
+function createInsertionSortSteps(values) {
+
+    const arr = [...values];
+    const steps = [];
+
+    const n = arr.length;
+
+    for (let i = 1; i < n; i++) {
+
+        const key = arr[i];
+        let j = i - 1;
+
+        // Pick the current key
+
+        steps.push({
+
+            type: "key",
+
+            array: [...arr],
+
+            comparing: [],
+
+            sorted: Array.from(
+                { length: i },
+                (_, k) => k
+            ),
+
+            keyIndex: i,
+
+            message: `Picked ${key} as the key.`
+
+        });
+
+
+        // Shift elements greater than key
+
+        while (j >= 0 && arr[j] > key) {
+
+            steps.push({
+
+                type: "compare",
+
+                array: [...arr],
+
+                comparing: [j],
+
+                sorted: Array.from(
+                    { length: i },
+                    (_, k) => k
+                ),
+
+                keyIndex: i,
+
+                message: `Comparing ${arr[j]} with key ${key}.`
+
+            });
+
+
+            arr[j + 1] = arr[j];
+
+
+            steps.push({
+
+                type: "shift",
+
+                array: [...arr],
+
+                comparing: [j, j + 1],
+
+                sorted: Array.from(
+                    { length: i },
+                    (_, k) => k
+                ),
+
+                keyIndex: null,
+
+                message: `Shifted ${arr[j + 1]} one position to the right.`
+
+            });
+
+
+            j--;
+        }
+
+
+        // Insert key into correct position
+
+        arr[j + 1] = key;
+
+
+        steps.push({
+
+            type: "insert",
+
+            array: [...arr],
+
+            comparing: [],
+
+            sorted: Array.from(
+                { length: i + 1 },
+                (_, k) => k
+            ),
+
+            keyIndex: j + 1,
+
+            message: `Inserted ${key} at position ${j + 1}.`
+
+        });
+
+    }
+
+
+    steps.push({
+
+        type: "complete",
+
+        array: [...arr],
+
+        comparing: [],
+
+        sorted: arr.map((_, index) => index),
+
+        keyIndex: null,
+
+        message: "Insertion Sort completed successfully."
+
+    });
+
+
+    return steps;
+}
 
 
 // 9. ANIMATION PLAYER
@@ -553,19 +714,21 @@ function playSort() {
 
     renderArray(
 
-        step.array,
+    step.array,
 
-        step.comparing || [],
+    step.comparing || [],
 
-        step.sorted || [],
+    step.sorted || [],
 
-        step.type === "swap"
-            ? (step.comparing || [])
-            : [],
+    (step.type === "swap" || step.type === "shift")
+        ? (step.comparing || [])
+        : [],
 
-        step.minimumIndex ?? null
+    step.minimumIndex ?? null,
 
-    );
+    step.keyIndex ?? null
+
+);
 
 
     currentStep++;
@@ -620,16 +783,18 @@ function startSorting() {
     originalArray = [...currentArray];
 
 
-    if (algorithmSelect.value === "selection") {
+   if (algorithmSelect.value === "selection") {
 
-        sortingSteps =
-            createSelectionSortSteps(originalArray);
+    sortingSteps = createSelectionSortSteps(originalArray);
 
-    } else {
+} else if (algorithmSelect.value === "insertion") {
 
-        sortingSteps =
-            createBubbleSortSteps(originalArray);
-    }
+    sortingSteps = createInsertionSortSteps(originalArray);
+
+} else {
+
+    sortingSteps = createBubbleSortSteps(originalArray);
+}
 
 
     currentStep = 0;
