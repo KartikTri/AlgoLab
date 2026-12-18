@@ -980,3 +980,821 @@ updateComplexity();
 updateCounters();
 
 pauseSortButton.disabled = true;
+// ============================================
+// ALGOLAB — SEARCHING VISUALISER
+// LINEAR SEARCH + BINARY SEARCH
+// ============================================
+
+// 16. SEARCH DOM ELEMENTS
+
+const searchForm = document.getElementById("searchForm");
+const searchArrayInput = document.getElementById("searchArrayInput");
+const searchTargetInput = document.getElementById("searchTarget");
+
+const generateSearchArrayButton =
+    document.getElementById("generateSearchArray");
+
+const searchArrayMessage =
+    document.getElementById("searchArrayMessage");
+
+const searchArrayCount =
+    document.getElementById("searchArrayCount");
+
+const searchArrayStage =
+    document.getElementById("searchArrayStage");
+
+const searchAlgorithmSelect =
+    document.getElementById("searchAlgorithmSelect");
+
+const startSearchButton =
+    document.getElementById("startSearch");
+
+const pauseSearchButton =
+    document.getElementById("pauseSearch");
+
+const resetSearchButton =
+    document.getElementById("resetSearch");
+
+const searchSpeed =
+    document.getElementById("searchSpeed");
+
+const searchStatus =
+    document.getElementById("searchStatus");
+
+const searchStepCounter =
+    document.getElementById("searchStepCounter");
+
+const searchComparisonCounter =
+    document.getElementById("searchComparisonCounter");
+
+const searchResult =
+    document.getElementById("searchResult");
+
+const searchBestComplexity =
+    document.getElementById("searchBestComplexity");
+
+const searchAverageComplexity =
+    document.getElementById("searchAverageComplexity");
+
+const searchWorstComplexity =
+    document.getElementById("searchWorstComplexity");
+
+const searchSpaceComplexity =
+    document.getElementById("searchSpaceComplexity");
+
+
+// 17. SEARCH STATE
+
+let searchArray = [12, 8, 23, 4, 16, 11, 19, 7];
+
+let originalSearchArray = [...searchArray];
+
+let searchingSteps = [];
+
+let currentSearchStep = 0;
+
+let searchTimer = null;
+
+let isSearching = false;
+
+let isSearchPaused = false;
+
+let searchComparisonCount = 0;
+
+
+// 18. SEARCH HELPERS
+
+function getSearchAlgorithmName() {
+
+    return searchAlgorithmSelect.value === "binary"
+        ? "Binary Search"
+        : "Linear Search";
+
+}
+
+
+function updateSearchButtonLabel() {
+
+    startSearchButton.textContent =
+        `Start ${getSearchAlgorithmName()} →`;
+
+}
+
+
+function updateSearchComplexity() {
+
+    if (searchAlgorithmSelect.value === "binary") {
+
+        searchBestComplexity.textContent = "O(1)";
+        searchAverageComplexity.textContent = "O(log n)";
+        searchWorstComplexity.textContent = "O(log n)";
+
+    } else {
+
+        searchBestComplexity.textContent = "O(1)";
+        searchAverageComplexity.textContent = "O(n)";
+        searchWorstComplexity.textContent = "O(n)";
+
+    }
+
+    searchSpaceComplexity.textContent = "O(1)";
+
+}
+
+
+function updateSearchCounters() {
+
+    searchStepCounter.textContent =
+        `STEP ${currentSearchStep} / ${searchingSteps.length}`;
+
+    searchComparisonCounter.textContent =
+        `COMPARISONS: ${searchComparisonCount}`;
+
+}
+
+
+function stopSearchAnimation() {
+
+    if (searchTimer !== null) {
+
+        clearTimeout(searchTimer);
+        searchTimer = null;
+
+    }
+
+}
+
+
+function setSearchInputState(disabled) {
+
+    searchArrayInput.disabled = disabled;
+    searchTargetInput.disabled = disabled;
+
+    generateSearchArrayButton.disabled = disabled;
+    searchAlgorithmSelect.disabled = disabled;
+
+}
+
+
+// 19. SEARCH ARRAY RENDERING
+
+function renderSearchArray(
+    values,
+    currentIndex = null,
+    foundIndex = null,
+    eliminated = []
+) {
+
+    searchArrayStage.innerHTML = "";
+
+    if (!values || values.length === 0) {
+
+        searchArrayCount.textContent = "0 ELEMENTS";
+
+        searchArrayStage.innerHTML =
+            '<p class="empty-state">Your array will appear here.</p>';
+
+        return;
+
+    }
+
+    const maximum = Math.max(...values);
+    const minimum = Math.min(...values);
+
+    const range = maximum - minimum || 1;
+
+    values.forEach((value, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "array-bar-item";
+
+        const bar = document.createElement("div");
+
+        bar.className = "array-bar";
+
+        const height = Math.max(
+            12,
+            35 + ((value - minimum) / range) * 65
+        );
+
+        bar.style.height = `${height}%`;
+
+        bar.textContent = value;
+
+        if (eliminated.includes(index)) {
+            bar.classList.add("is-search-eliminated");
+        }
+
+        if (currentIndex === index) {
+            bar.classList.add("is-search-current");
+        }
+
+        if (foundIndex === index) {
+            bar.classList.add("is-search-found");
+        }
+
+        const label = document.createElement("span");
+
+        label.className = "array-bar-index";
+
+        label.textContent = index;
+
+        item.append(bar, label);
+
+        searchArrayStage.appendChild(item);
+
+    });
+
+    searchArrayCount.textContent =
+        `${values.length} ELEMENTS`;
+
+}
+
+
+// 20. LOAD AND GENERATE ARRAY
+
+function clearSearchState() {
+
+    stopSearchAnimation();
+
+    searchingSteps = [];
+
+    currentSearchStep = 0;
+
+    searchComparisonCount = 0;
+
+    isSearching = false;
+
+    isSearchPaused = false;
+
+    setSearchInputState(false);
+
+    startSearchButton.disabled = false;
+
+    pauseSearchButton.disabled = true;
+
+    updateSearchButtonLabel();
+
+    searchResult.textContent = "RESULT: NOT STARTED";
+
+    updateSearchCounters();
+
+}
+
+
+function loadSearchArray(values, message) {
+
+    searchArray = [...values];
+
+    originalSearchArray = [...values];
+
+    clearSearchState();
+
+    renderSearchArray(searchArray);
+
+    searchArrayMessage.textContent = message;
+
+    searchStatus.textContent = "Ready to search.";
+
+}
+
+
+function generateRandomSearchArray() {
+
+    if (isSearching) return;
+
+    // If custom values are entered, load them
+    if (searchArrayInput.value.trim() !== "") {
+        useCustomSearchArray();
+        return;
+    }
+
+    // Otherwise, generate a random array
+    const values = Array.from(
+        { length: 8 },
+        () => Math.floor(Math.random() * 90) + 10
+    );
+
+    loadSearchArray(
+        values,
+        "Random search array generated successfully."
+    );
+
+}
+
+
+function useCustomSearchArray() {
+
+    if (isSearching) return;
+
+    const raw = searchArrayInput.value.trim();
+
+    if (!raw) {
+
+        searchArrayMessage.textContent =
+            "Enter numbers separated by commas.";
+
+        return;
+
+    }
+
+    const parts = raw.split(",").map(value => value.trim());
+
+    const valid =
+        parts.length >= 2 &&
+        parts.length <= 20 &&
+        parts.every(
+            value => value !== "" && Number.isFinite(Number(value))
+        );
+
+    if (!valid) {
+
+        searchArrayMessage.textContent =
+            "Please enter 2–20 valid numbers separated by commas.";
+
+        return;
+
+    }
+
+    const values = parts.map(Number);
+
+    loadSearchArray(
+        values,
+        "Custom search array loaded successfully."
+    );
+
+}
+
+
+// 21. LINEAR SEARCH
+
+function createLinearSearchSteps(values, target) {
+
+    const steps = [];
+
+    for (let i = 0; i < values.length; i++) {
+
+        steps.push({
+
+            type: "compare",
+
+            array: [...values],
+
+            currentIndex: i,
+
+            eliminated: [],
+
+            message:
+                `Checking index ${i}: comparing ${values[i]} with ${target}.`
+
+        });
+
+        if (values[i] === target) {
+
+            steps.push({
+
+                type: "found",
+
+                array: [...values],
+
+                foundIndex: i,
+
+                eliminated: [],
+
+                message: `Target ${target} found at index ${i}.`
+
+            });
+
+            return steps;
+
+        }
+
+    }
+
+    steps.push({
+
+        type: "not-found",
+
+        array: [...values],
+
+        eliminated: [],
+
+        message: `Target ${target} was not found.`
+
+    });
+
+    return steps;
+
+}
+
+
+// 22. BINARY SEARCH
+
+function createBinarySearchSteps(values, target) {
+
+    const steps = [];
+
+    let low = 0;
+
+    let high = values.length - 1;
+
+    while (low <= high) {
+
+        const mid = Math.floor((low + high) / 2);
+
+        const eliminated = values
+            .map((_, index) => index)
+            .filter(index => index < low || index > high);
+
+        steps.push({
+
+            type: "compare",
+
+            array: [...values],
+
+            currentIndex: mid,
+
+            eliminated,
+
+            message:
+                `Low = ${low}, High = ${high}, Mid = ${mid}. Checking ${values[mid]}.`
+
+        });
+
+        if (values[mid] === target) {
+
+            steps.push({
+
+                type: "found",
+
+                array: [...values],
+
+                foundIndex: mid,
+
+                eliminated,
+
+                message: `Target ${target} found at index ${mid}.`
+
+            });
+
+            return steps;
+
+        }
+
+        if (values[mid] < target) {
+
+            low = mid + 1;
+
+        } else {
+
+            high = mid - 1;
+
+        }
+
+        steps.push({
+
+            type: "eliminate",
+
+            array: [...values],
+
+            eliminated: values
+                .map((_, index) => index)
+                .filter(index => index < low || index > high),
+
+            message:
+                `Eliminating the unnecessary half of the array.`
+
+        });
+
+    }
+
+    steps.push({
+
+        type: "not-found",
+
+        array: [...values],
+
+        eliminated: values.map((_, index) => index),
+
+        message: `Target ${target} was not found.`
+
+    });
+
+    return steps;
+
+}
+
+
+// 23. SEARCH ANIMATION
+
+function playSearch() {
+
+    if (isSearchPaused || !isSearching) return;
+
+    if (currentSearchStep >= searchingSteps.length) {
+
+        finishSearch();
+
+        return;
+
+    }
+
+    const step = searchingSteps[currentSearchStep];
+
+    if (step.type === "compare") {
+
+        searchComparisonCount++;
+
+    }
+
+    renderSearchArray(
+        step.array,
+        step.currentIndex ?? null,
+        step.foundIndex ?? null,
+        step.eliminated || []
+    );
+
+    currentSearchStep++;
+
+    updateSearchCounters();
+
+    searchStatus.textContent = step.message;
+
+    if (step.type === "found") {
+
+        searchResult.textContent =
+            `RESULT: FOUND AT INDEX ${step.foundIndex}`;
+
+    }
+
+    if (step.type === "not-found") {
+
+        searchResult.textContent = "RESULT: NOT FOUND";
+
+    }
+
+    const delay = 1100 - Number(searchSpeed.value) * 180;
+
+    searchTimer = setTimeout(() => {
+
+        searchTimer = null;
+
+        if (!isSearchPaused && isSearching) {
+
+            playSearch();
+
+        }
+
+    }, delay);
+
+}
+
+
+// 24. FINISH SEARCH
+
+function finishSearch() {
+
+    stopSearchAnimation();
+
+    isSearching = false;
+
+    isSearchPaused = false;
+
+    setSearchInputState(false);
+
+    startSearchButton.disabled = false;
+
+    pauseSearchButton.disabled = true;
+
+    updateSearchButtonLabel();
+
+    searchStatus.textContent = "Search completed.";
+
+}
+
+
+// 25. START SEARCH
+
+function startSearching() {
+
+    // Resume
+
+    if (isSearchPaused) {
+
+        isSearchPaused = false;
+
+        startSearchButton.disabled = true;
+
+        startSearchButton.textContent = "Searching...";
+
+        pauseSearchButton.disabled = false;
+
+        playSearch();
+
+        return;
+
+    }
+
+    if (isSearching) return;
+
+    const rawTarget = searchTargetInput.value.trim();
+
+    if (
+        rawTarget === "" ||
+        !Number.isFinite(Number(rawTarget))
+    ) {
+
+        searchStatus.textContent =
+            "Enter a valid target value first.";
+
+        searchTargetInput.focus();
+
+        return;
+
+    }
+
+    const target = Number(rawTarget);
+
+    if (searchAlgorithmSelect.value === "binary") {
+
+        const isAscending = searchArray.every(
+            (value, index) =>
+                index === 0 || searchArray[index - 1] <= value
+        );
+
+        if (!isAscending) {
+
+            searchStatus.textContent =
+                "Binary Search requires an ascending array.";
+
+            searchArrayMessage.textContent =
+                "Your array is not sorted in ascending order.";
+
+            return;
+
+        }
+
+        searchingSteps =
+            createBinarySearchSteps(searchArray, target);
+
+    } else {
+
+        searchingSteps =
+            createLinearSearchSteps(searchArray, target);
+
+    }
+
+    currentSearchStep = 0;
+
+    searchComparisonCount = 0;
+
+    searchResult.textContent = "RESULT: SEARCHING";
+
+    isSearching = true;
+
+    isSearchPaused = false;
+
+    setSearchInputState(true);
+
+    startSearchButton.disabled = true;
+
+    startSearchButton.textContent = "Searching...";
+
+    pauseSearchButton.disabled = false;
+
+    updateSearchCounters();
+
+    searchStatus.textContent =
+        `${getSearchAlgorithmName()} started.`;
+
+    playSearch();
+
+}
+
+
+// 26. PAUSE SEARCH
+
+function pauseSearching() {
+
+    if (!isSearching || isSearchPaused) return;
+
+    stopSearchAnimation();
+
+    isSearchPaused = true;
+
+    startSearchButton.disabled = false;
+
+    startSearchButton.textContent = "Resume Search";
+
+    pauseSearchButton.disabled = true;
+
+    searchStatus.textContent = "Search paused.";
+
+}
+
+
+// 27. RESET SEARCH
+
+function resetSearching() {
+
+    stopSearchAnimation();
+
+    isSearching = false;
+
+    isSearchPaused = false;
+
+    currentSearchStep = 0;
+
+    searchComparisonCount = 0;
+
+    searchingSteps = [];
+
+    searchArray = [...originalSearchArray];
+
+    setSearchInputState(false);
+
+    startSearchButton.disabled = false;
+
+    pauseSearchButton.disabled = true;
+
+    updateSearchButtonLabel();
+
+    renderSearchArray(searchArray);
+
+    updateSearchCounters();
+
+    searchResult.textContent = "RESULT: NOT STARTED";
+
+    searchStatus.textContent =
+        "Array reset. Ready to search.";
+
+}
+
+
+// 28. EVENT LISTENERS
+
+searchForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    useCustomSearchArray();
+
+});
+
+
+generateSearchArrayButton.addEventListener(
+    "click",
+    generateRandomSearchArray
+);
+
+
+startSearchButton.addEventListener(
+    "click",
+    startSearching
+);
+
+
+pauseSearchButton.addEventListener(
+    "click",
+    pauseSearching
+);
+
+
+resetSearchButton.addEventListener(
+    "click",
+    resetSearching
+);
+
+
+searchAlgorithmSelect.addEventListener("change", () => {
+
+    if (isSearching) {
+
+        resetSearching();
+
+    }
+
+    updateSearchButtonLabel();
+
+    updateSearchComplexity();
+
+    searchResult.textContent = "RESULT: NOT STARTED";
+
+    searchStatus.textContent =
+        `${getSearchAlgorithmName()} selected.`;
+
+});
+
+
+// 29. INITIALISE SEARCH VISUALISER
+
+renderSearchArray(searchArray);
+
+updateSearchButtonLabel();
+
+updateSearchComplexity();
+
+updateSearchCounters();
+
+pauseSearchButton.disabled = true;

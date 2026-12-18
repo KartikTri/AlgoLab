@@ -451,3 +451,108 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity:
     .complexity-panel { grid-template-columns: repeat(2, 1fr); }
     .array-legend { gap: 10px 16px; }
 }
+
+/* =========================================
+   SEARCH VISUALISER
+   ========================================= */
+
+.search-visualiser-section {
+    background: #11171a;
+}
+
+.search-form {
+    grid-template-columns: 1.35fr 1fr auto;
+}
+
+.search-form input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.search-form input[type="number"]::-webkit-inner-spin-button,
+.search-form input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.search-workspace {
+    margin-top: 28px;
+}
+
+.search-bar-stage {
+    min-height: 270px;
+}
+
+.search-controls {
+    align-items: end;
+}
+
+.search-controls .algorithm-selector select {
+    min-width: 190px;
+}
+
+.search-legend .legend-compare {
+    background: #b18b42;
+}
+
+/* Search-specific states. The JS adds these classes to the bars. */
+.array-bar.is-search-current {
+    background: #b18b42;
+    border-color: #e3bd72;
+    color: #fff;
+}
+
+.array-bar.is-search-found {
+    background: #477e69;
+    border-color: #80b99f;
+    color: #fff;
+}
+
+.array-bar.is-search-eliminated {
+    opacity: .35;
+}
+
+.search-progress #searchResult {
+    color: var(--accent-strong);
+}
+
+.search-note {
+    margin: 18px 0 0;
+    color: var(--subtle);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.search-complexity-panel {
+    border-top: 1px solid var(--border-soft);
+}
+
+@media (max-width: 900px) {
+    .search-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .search-form .generate-button {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 620px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form .generate-button {
+        grid-column: auto;
+        width: 100%;
+    }
+
+    .search-controls .algorithm-selector,
+    .search-controls .algorithm-selector select {
+        width: 100%;
+    }
+
+    .search-progress {
+        gap: 12px 18px;
+    }
+}

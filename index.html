@@ -17,7 +17,8 @@
             <a class="active" href="#top">Home</a>
             <a href="#data-structures">Data Structures</a>
             <a href="#algorithms">Algorithms</a>
-            <a href="#visualiser">Visualiser</a>
+            <a href="#visualiser">Sorting</a>
+            <a href="#search-visualiser">Searching</a>
         </div>
         <span class="nav-status"><span class="status-dot"></span> IN DEVELOPMENT</span>
     </nav>
@@ -151,9 +152,82 @@
             </div>
         </section>
 
+
+        <section class="content-section visualiser-section search-visualiser-section" id="search-visualiser">
+            <div class="section-heading">
+                <div><p class="eyebrow">04 / INTERACTIVE LAB</p><h2>Searching visualiser</h2></div>
+                <p class="section-intro">Choose a target and watch how a search algorithm finds it in an array.</p>
+            </div>
+
+            <form class="visualiser-form search-form" id="searchForm">
+                <div class="form-field array-field">
+                    <label for="searchArrayInput">SEARCH ARRAY</label>
+                    <input type="text" id="searchArrayInput" placeholder="12, 8, 23, 4, 16, 11" aria-describedby="searchArrayHelp" autocomplete="off">
+                    <small id="searchArrayHelp">Enter 2–20 numbers separated by commas.</small>
+                </div>
+                <div class="form-field">
+                    <label for="searchTarget">TARGET VALUE</label>
+                    <input type="number" id="searchTarget" placeholder="Enter target" required>
+                    <small>Value you want to find.</small>
+                </div>
+                <button class="button button-primary generate-button" id="generateSearchArray" type="button">Generate array <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="form-note" id="searchArrayMessage" role="status" aria-live="polite">Enter an array and target value to begin.</p>
+
+            <div class="array-workspace search-workspace">
+                <div class="array-workspace-top">
+                    <span class="visual-label">SEARCH / LIVE VIEW</span>
+                    <span class="array-count" id="searchArrayCount">0 ELEMENTS</span>
+                </div>
+                <div class="bar-stage search-bar-stage" id="searchArrayStage" aria-label="Search array visualisation">
+                    <p class="empty-state">Your search array will appear here.</p>
+                </div>
+
+                <div class="algorithm-controls search-controls">
+                    <div class="algorithm-selector">
+                        <label for="searchAlgorithmSelect">SEARCH ALGORITHM</label>
+                        <select id="searchAlgorithmSelect">
+                            <option value="linear">Linear Search</option>
+                            <option value="binary">Binary Search</option>
+                        </select>
+                    </div>
+                    <div class="control-buttons">
+                        <button id="startSearch" class="button button-primary" type="button">Start Linear Search →</button>
+                        <button id="pauseSearch" class="button control-secondary" type="button" disabled>Pause</button>
+                        <button id="resetSearch" class="button control-secondary" type="button">Reset</button>
+                    </div>
+                    <div class="speed-control">
+                        <label for="searchSpeed">ANIMATION SPEED</label>
+                        <input type="range" id="searchSpeed" min="1" max="5" value="3">
+                    </div>
+                </div>
+
+                <div class="algorithm-status" id="searchStatus" role="status" aria-live="polite">Ready to search.</div>
+                <div class="array-legend search-legend">
+                    <span><i class="legend-value"></i> ARRAY VALUE</span>
+                    <span><i class="legend-compare"></i> CURRENT CHECK</span>
+                    <span><i class="legend-sorted"></i> TARGET FOUND</span>
+                </div>
+            </div>
+
+            <div class="sort-progress search-progress">
+                <span id="searchStepCounter">STEP 0 / 0</span>
+                <span id="searchComparisonCounter">COMPARISONS: 0</span>
+                <span id="searchResult">RESULT: NOT STARTED</span>
+            </div>
+
+            <div class="complexity-panel search-complexity-panel" aria-label="Search algorithm time and space complexity">
+                <div><span>BEST CASE</span><strong id="searchBestComplexity">O(1)</strong></div>
+                <div><span>AVERAGE CASE</span><strong id="searchAverageComplexity">O(n)</strong></div>
+                <div><span>WORST CASE</span><strong id="searchWorstComplexity">O(n)</strong></div>
+                <div><span>SPACE</span><strong id="searchSpaceComplexity">O(1)</strong></div>
+            </div>
+            <p class="search-note">Binary Search requires the array to be sorted in ascending order. We'll validate this before running it.</p>
+        </section>
+
         <section class="content-section practice-section">
             <div class="section-heading">
-                <div><p class="eyebrow">04 / LAYOUT PLAYGROUND</p><h2>Visual experiments</h2></div>
+                <div><p class="eyebrow">05 / LAYOUT PLAYGROUND</p><h2>Visual experiments</h2></div>
                 <p class="section-intro">A small space for testing layout concepts while building AlgoLab.</p>
             </div>
             <div class="experiment-grid">
