@@ -689,19 +689,16 @@ function createInsertionSortSteps(values) {
 
 
 // 9. ANIMATION PLAYER
-
 function playSort() {
 
+    if (isPaused || !isSorting) return;
+
     if (currentStep >= sortingSteps.length) {
-
         finishSort();
-
         return;
     }
 
-
     const step = sortingSteps[currentStep];
-
 
     if (step.type === "compare") {
         comparisonCount++;
@@ -711,25 +708,16 @@ function playSort() {
         swapCount++;
     }
 
-
     renderArray(
-
-    step.array,
-
-    step.comparing || [],
-
-    step.sorted || [],
-
-    (step.type === "swap" || step.type === "shift")
-        ? (step.comparing || [])
-        : [],
-
-    step.minimumIndex ?? null,
-
-    step.keyIndex ?? null
-
-);
-
+        step.array,
+        step.comparing || [],
+        step.sorted || [],
+        (step.type === "swap" || step.type === "shift")
+            ? (step.comparing || [])
+            : [],
+        step.minimumIndex ?? null,
+        step.keyIndex ?? null
+    );
 
     currentStep++;
 
@@ -737,12 +725,16 @@ function playSort() {
 
     sortStatus.textContent = step.message;
 
-
     const speed = Number(sortSpeed.value);
-
     const delay = 1100 - speed * 180;
 
-    sortTimer = setTimeout(playSort, delay);
+    sortTimer = setTimeout(() => {
+        sortTimer = null;
+
+        if (!isPaused && isSorting) {
+            playSort();
+        }
+    }, delay);
 }
 
 
