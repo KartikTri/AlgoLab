@@ -1,8 +1,6 @@
 // ============================================
 // ALGOLAB — ARRAY SORTING VISUALISER
-// Bubble Sort + Selection Sort
 // ============================================
-
 
 // 1. DOM ELEMENTS
 
@@ -20,8 +18,14 @@ const algorithmSelect = document.getElementById("algorithmSelect");
 const startSortButton = document.getElementById("startSort");
 const pauseSortButton = document.getElementById("pauseSort");
 const resetSortButton = document.getElementById("resetSort");
+const previousSortStepButton = document.getElementById("previousSortStep");
+const nextSortStepButton = document.getElementById("nextSortStep");
 const sortSpeed = document.getElementById("sortSpeed");
 const sortStatus = document.getElementById("sortStatus");
+
+const sortCodeTitle = document.getElementById("sortCodeTitle");
+const sortCodePanel = document.getElementById("sortCodePanel");
+const sortCodeExplanation = document.getElementById("sortCodeExplanation");
 
 const stepCounter = document.getElementById("stepCounter");
 const comparisonCounter = document.getElementById("comparisonCounter");
@@ -39,7 +43,7 @@ let currentArray = [12, 8, 23, 4, 16, 11, 19, 7];
 let originalArray = [...currentArray];
 
 let sortingSteps = [];
-let currentStep = 0;
+let currentStep = -1;
 
 let sortTimer = null;
 
@@ -50,10 +54,9 @@ let comparisonCount = 0;
 let swapCount = 0;
 
 
-// 3. HELPERS
+// 3. CODE EXPLANATION PANEL
 
 function getAlgorithmName() {
-
     if (algorithmSelect.value === "selection") {
         return "Selection Sort";
     }
@@ -66,33 +69,137 @@ function getAlgorithmName() {
 }
 
 
+const sortingPseudocode = {
+    bubble: [
+        "for i = 0 to n - 2",
+        "    for j = 0 to n - i - 2",
+        "        if arr[j] > arr[j + 1]",
+        "            swap(arr[j], arr[j + 1])",
+        "        end if",
+        "    end for",
+        "end for"
+    ],
+
+    selection: [
+        "for i = 0 to n - 2",
+        "    minIndex = i",
+        "    for j = i + 1 to n - 1",
+        "        if arr[j] < arr[minIndex]",
+        "            minIndex = j",
+        "        end if",
+        "    end for",
+        "    swap(arr[i], arr[minIndex])",
+        "end for"
+    ],
+
+    insertion: [
+        "for i = 1 to n - 1",
+        "    key = arr[i]",
+        "    j = i - 1",
+        "    while j >= 0 and arr[j] > key",
+        "        arr[j + 1] = arr[j]",
+        "        j = j - 1",
+        "    arr[j + 1] = key",
+        "end for"
+    ]
+};
+
+
+function getSortCodeLine(step) {
+    const algorithm = algorithmSelect.value;
+
+    if (algorithm === "bubble") {
+        return {
+            compare: 3,
+            swap: 4,
+            complete: 7
+        }[step.type] || 1;
+    }
+
+    if (algorithm === "selection") {
+        if (step.type === "minimum") return 2;
+        if (step.type === "compare") return 4;
+        if (step.type === "swap") return 8;
+        if (step.type === "complete") return 9;
+        return 1;
+    }
+
+    if (step.type === "key") return 2;
+    if (step.type === "compare") return 4;
+    if (step.type === "shift") return 5;
+    if (step.type === "insert") return 7;
+    if (step.type === "complete") return 8;
+
+    return 1;
+}
+
+
+function renderSortPseudocode(
+    activeLine = null,
+    explanation = "Choose an algorithm and start the visualisation."
+) {
+    const algorithm = algorithmSelect.value;
+    const lines = sortingPseudocode[algorithm];
+
+    sortCodeTitle.textContent = getAlgorithmName();
+    sortCodePanel.innerHTML = "";
+
+    lines.forEach((line, index) => {
+        const row = document.createElement("span");
+        row.className = "code-line";
+
+        if (activeLine === index + 1) {
+            row.classList.add("is-active");
+        }
+
+        const number = document.createElement("span");
+        number.className = "code-line-number";
+        number.textContent = String(index + 1).padStart(2, "0");
+
+        const content = document.createElement("span");
+        content.className = "code-line-content";
+        content.textContent = line;
+
+        row.append(number, content);
+        sortCodePanel.appendChild(row);
+    });
+
+    sortCodeExplanation.textContent = explanation;
+}
+
+
+function updateSortCodeHighlight(step) {
+    renderSortPseudocode(
+        getSortCodeLine(step),
+        step.message || "Following the current algorithm step."
+    );
+}
+
+
 function updateStartButtonLabel() {
     startSortButton.textContent = `Start ${getAlgorithmName()} →`;
 }
 
 
-function updateComplexity() {
+// 4. COMPLEXITY
 
+function updateComplexity() {
     const algorithm = algorithmSelect.value;
 
     if (algorithm === "bubble") {
-
         bestComplexity.textContent = "O(n)";
         averageComplexity.textContent = "O(n²)";
         worstComplexity.textContent = "O(n²)";
-
-    } else if (algorithm === "selection") {
-
+    }
+    else if (algorithm === "selection") {
         bestComplexity.textContent = "O(n²)";
         averageComplexity.textContent = "O(n²)";
         worstComplexity.textContent = "O(n²)";
-
-    } else {
-
+    }
+    else {
         bestComplexity.textContent = "O(n)";
         averageComplexity.textContent = "O(n²)";
         worstComplexity.textContent = "O(n²)";
-
     }
 
     spaceComplexity.textContent = "O(1)";
@@ -100,9 +207,8 @@ function updateComplexity() {
 
 
 function updateCounters() {
-
     stepCounter.textContent =
-        `STEP ${currentStep} / ${sortingSteps.length}`;
+        `STEP ${Math.max(0, currentStep + 1)} / ${sortingSteps.length}`;
 
     comparisonCounter.textContent =
         `COMPARISONS: ${comparisonCount}`;
@@ -112,8 +218,72 @@ function updateCounters() {
 }
 
 
-function setInputState(disabled) {
+function updateSortStepButtons() {
+    const hasSteps = sortingSteps.length > 0;
 
+    previousSortStepButton.disabled =
+        !hasSteps || currentStep <= 0;
+
+    nextSortStepButton.disabled =
+        !hasSteps || currentStep >= sortingSteps.length - 1;
+}
+
+
+function displaySortStep(stepIndex) {
+    if (stepIndex < 0 || stepIndex >= sortingSteps.length) return;
+
+    currentStep = stepIndex;
+
+    const step = sortingSteps[stepIndex];
+
+    comparisonCount = 0;
+    swapCount = 0;
+
+    for (let i = 0; i <= stepIndex; i++) {
+        if (sortingSteps[i].type === "compare") {
+            comparisonCount++;
+        }
+
+        if (sortingSteps[i].type === "swap") {
+            swapCount++;
+        }
+    }
+
+    renderArray(
+        step.array,
+        step.comparing || [],
+        step.sorted || [],
+        (step.type === "swap" || step.type === "shift")
+            ? (step.comparing || [])
+            : [],
+        step.minimumIndex ?? null,
+        step.keyIndex ?? null
+    );
+
+    updateSortCodeHighlight(step);
+    updateCounters();
+    updateSortStepButtons();
+
+    sortStatus.textContent = step.message;
+}
+
+
+function pauseForManualNavigation() {
+    stopAnimation();
+
+    isSorting = true;
+    isPaused = true;
+
+    setInputState(true);
+
+    startSortButton.disabled = false;
+    startSortButton.textContent = "Resume Sorting";
+
+    pauseSortButton.disabled = true;
+}
+
+
+function setInputState(disabled) {
     arrayInput.disabled = disabled;
     arraySize.disabled = disabled;
     generateArrayButton.disabled = disabled;
@@ -122,15 +292,14 @@ function setInputState(disabled) {
 
 
 function stopAnimation() {
-
     if (sortTimer !== null) {
         clearTimeout(sortTimer);
         sortTimer = null;
     }
 }
-
-
-// 4. ARRAY RENDERING
+// ============================================
+// 5. ARRAY RENDERING
+// ============================================
 
 function renderArray(
     values,
@@ -140,26 +309,20 @@ function renderArray(
     minimumIndex = null,
     keyIndex = null
 ) {
-
     arrayStage.innerHTML = "";
 
     if (!values || values.length === 0) {
-
         arrayCount.textContent = "0 ELEMENTS";
-
         arrayStage.innerHTML =
             '<p class="empty-state">Your array will appear here.</p>';
-
         return;
     }
 
     const maximum = Math.max(...values);
     const minimum = Math.min(...values);
-
     const range = maximum - minimum || 1;
 
     values.forEach((value, index) => {
-
         const item = document.createElement("div");
         item.className = "array-bar-item";
 
@@ -186,19 +349,15 @@ function renderArray(
             bar.classList.add("is-comparing");
         }
 
-        if (minimumIndex === index) {
+        if (minimumIndex === index || keyIndex === index) {
             bar.classList.add("is-minimum");
         }
-        if (keyIndex === index) {
-    bar.classList.add("is-minimum");
-}
 
         const label = document.createElement("span");
         label.className = "array-bar-index";
         label.textContent = index;
 
         item.append(bar, label);
-
         arrayStage.appendChild(item);
     });
 
@@ -206,10 +365,11 @@ function renderArray(
 }
 
 
-// 5. ARRAY INPUT
+// ============================================
+// 6. ARRAY INPUT
+// ============================================
 
 function generateRandomArray() {
-
     if (isSorting) return;
 
     const size = Number(arraySize.value);
@@ -220,11 +380,9 @@ function generateRandomArray() {
     );
 
     originalArray = [...currentArray];
-
     arrayInput.value = "";
 
     clearSortState();
-
     renderArray(currentArray);
 
     arrayMessage.textContent =
@@ -235,16 +393,13 @@ function generateRandomArray() {
 
 
 function useCustomArray() {
-
     if (isSorting) return;
 
     const raw = arrayInput.value.trim();
 
     if (!raw) {
-
         arrayMessage.textContent =
             "Enter numbers separated by commas.";
-
         return;
     }
 
@@ -258,19 +413,15 @@ function useCustomArray() {
         );
 
     if (!valid) {
-
         arrayMessage.textContent =
             "Please enter 2–20 valid numbers separated by commas.";
-
         return;
     }
 
     currentArray = parts.map(Number);
-
     originalArray = [...currentArray];
 
     clearSortState();
-
     renderArray(currentArray);
 
     arrayMessage.textContent =
@@ -280,15 +431,15 @@ function useCustomArray() {
 }
 
 
-// 6. RESET COUNTERS / STATE
+// ============================================
+// 7. RESET SORT STATE
+// ============================================
 
 function clearSortState() {
-
     stopAnimation();
 
     sortingSteps = [];
-
-    currentStep = 0;
+    currentStep = -1;
 
     comparisonCount = 0;
     swapCount = 0;
@@ -301,67 +452,52 @@ function clearSortState() {
     startSortButton.disabled = false;
     pauseSortButton.disabled = true;
 
-    updateStartButtonLabel();
+    previousSortStepButton.disabled = true;
+    nextSortStepButton.disabled = true;
 
+    updateStartButtonLabel();
     updateCounters();
 }
 
 
-// 7. BUBBLE SORT STEP GENERATOR
+// ============================================
+// 8. BUBBLE SORT STEP GENERATOR
+// ============================================
 
 function createBubbleSortSteps(values) {
-
     const arr = [...values];
-
     const steps = [];
-
     const n = arr.length;
 
     for (let i = 0; i < n - 1; i++) {
-
         let swapped = false;
 
         for (let j = 0; j < n - i - 1; j++) {
-
             const sorted = Array.from(
                 { length: i },
                 (_, k) => n - 1 - k
             );
 
             steps.push({
-
                 type: "compare",
-
                 array: [...arr],
-
                 comparing: [j, j + 1],
-
                 sorted,
-
                 message: `Comparing ${arr[j]} and ${arr[j + 1]}.`
-
             });
 
-
             if (arr[j] > arr[j + 1]) {
-
                 [arr[j], arr[j + 1]] =
                     [arr[j + 1], arr[j]];
 
                 swapped = true;
 
                 steps.push({
-
                     type: "swap",
-
                     array: [...arr],
-
                     comparing: [j, j + 1],
-
                     sorted,
-
                     message: `Swapped ${arr[j]} and ${arr[j + 1]}.`
-
                 });
             }
         }
@@ -369,361 +505,192 @@ function createBubbleSortSteps(values) {
         if (!swapped) break;
     }
 
-
     steps.push({
-
         type: "complete",
-
         array: [...arr],
-
         comparing: [],
-
         sorted: arr.map((_, index) => index),
-
         message: "Bubble Sort completed successfully."
-
     });
-
 
     return steps;
 }
 
 
-// 8. SELECTION SORT STEP GENERATOR
+// ============================================
+// 9. SELECTION SORT STEP GENERATOR
+// ============================================
 
 function createSelectionSortSteps(values) {
-
     const arr = [...values];
-
     const steps = [];
-
     const n = arr.length;
 
-
     for (let i = 0; i < n - 1; i++) {
-
         let minIndex = i;
 
-
-        // Starting minimum
-
         steps.push({
-
             type: "minimum",
-
             array: [...arr],
-
             comparing: [],
-
-            sorted: Array.from(
-                { length: i },
-                (_, k) => k
-            ),
-
+            sorted: Array.from({ length: i }, (_, k) => k),
             minimumIndex: minIndex,
-
             message:
                 `Starting pass ${i + 1}. Current minimum is ${arr[minIndex]}.`
-
         });
 
-
-        // Find minimum element
-
         for (let j = i + 1; j < n; j++) {
-
             steps.push({
-
                 type: "compare",
-
                 array: [...arr],
-
                 comparing: [minIndex, j],
-
-                sorted: Array.from(
-                    { length: i },
-                    (_, k) => k
-                ),
-
+                sorted: Array.from({ length: i }, (_, k) => k),
                 minimumIndex: minIndex,
-
                 message:
                     `Comparing current minimum ${arr[minIndex]} with ${arr[j]}.`
-
             });
 
-
             if (arr[j] < arr[minIndex]) {
-
                 minIndex = j;
 
                 steps.push({
-
                     type: "minimum",
-
                     array: [...arr],
-
                     comparing: [j],
-
-                    sorted: Array.from(
-                        { length: i },
-                        (_, k) => k
-                    ),
-
+                    sorted: Array.from({ length: i }, (_, k) => k),
                     minimumIndex: minIndex,
-
-                    message:
-                        `New minimum found: ${arr[minIndex]}.`
-
+                    message: `New minimum found: ${arr[minIndex]}.`
                 });
             }
         }
 
-
-        // Swap minimum with current position
-
         if (minIndex !== i) {
-
             const oldValue = arr[i];
 
             [arr[i], arr[minIndex]] =
                 [arr[minIndex], arr[i]];
 
             steps.push({
-
                 type: "swap",
-
                 array: [...arr],
-
                 comparing: [i, minIndex],
-
-                sorted: Array.from(
-                    { length: i },
-                    (_, k) => k
-                ),
-
+                sorted: Array.from({ length: i }, (_, k) => k),
                 minimumIndex: null,
-
                 message:
                     `Placed ${arr[i]} at position ${i}; moved ${oldValue} to position ${minIndex}.`
-
             });
-
-        } else {
-
+        }
+        else {
             steps.push({
-
                 type: "minimum",
-
                 array: [...arr],
-
                 comparing: [i],
-
-                sorted: Array.from(
-                    { length: i },
-                    (_, k) => k
-                ),
-
+                sorted: Array.from({ length: i }, (_, k) => k),
                 minimumIndex: i,
-
                 message:
                     `${arr[i]} is already the smallest element in this section.`
-
             });
         }
     }
 
-
     steps.push({
-
         type: "complete",
-
         array: [...arr],
-
         comparing: [],
-
         sorted: arr.map((_, index) => index),
-
         minimumIndex: null,
-
         message: "Selection Sort completed successfully."
-
     });
-
 
     return steps;
 }
-// 9. INSERTION SORT STEP GENERATOR
+
+
+// ============================================
+// 10. INSERTION SORT STEP GENERATOR
+// ============================================
 
 function createInsertionSortSteps(values) {
-
     const arr = [...values];
     const steps = [];
-
     const n = arr.length;
 
     for (let i = 1; i < n; i++) {
-
         const key = arr[i];
         let j = i - 1;
 
-        // Pick the current key
-
         steps.push({
-
             type: "key",
-
             array: [...arr],
-
             comparing: [],
-
-            sorted: Array.from(
-                { length: i },
-                (_, k) => k
-            ),
-
+            sorted: Array.from({ length: i }, (_, k) => k),
             keyIndex: i,
-
             message: `Picked ${key} as the key.`
-
         });
 
-
-        // Shift elements greater than key
-
         while (j >= 0 && arr[j] > key) {
-
             steps.push({
-
                 type: "compare",
-
                 array: [...arr],
-
                 comparing: [j],
-
-                sorted: Array.from(
-                    { length: i },
-                    (_, k) => k
-                ),
-
+                sorted: Array.from({ length: i }, (_, k) => k),
                 keyIndex: i,
-
                 message: `Comparing ${arr[j]} with key ${key}.`
-
             });
-
 
             arr[j + 1] = arr[j];
 
-
             steps.push({
-
                 type: "shift",
-
                 array: [...arr],
-
                 comparing: [j, j + 1],
-
-                sorted: Array.from(
-                    { length: i },
-                    (_, k) => k
-                ),
-
+                sorted: Array.from({ length: i }, (_, k) => k),
                 keyIndex: null,
-
-                message: `Shifted ${arr[j + 1]} one position to the right.`
-
+                message:
+                    `Shifted ${arr[j + 1]} one position to the right.`
             });
-
 
             j--;
         }
 
-
-        // Insert key into correct position
-
         arr[j + 1] = key;
 
-
         steps.push({
-
             type: "insert",
-
             array: [...arr],
-
             comparing: [],
-
-            sorted: Array.from(
-                { length: i + 1 },
-                (_, k) => k
-            ),
-
+            sorted: Array.from({ length: i + 1 }, (_, k) => k),
             keyIndex: j + 1,
-
-            message: `Inserted ${key} at position ${j + 1}.`
-
+            message:
+                `Inserted key ${key} at position ${j + 1}.`
         });
-
     }
 
-
     steps.push({
-
         type: "complete",
-
         array: [...arr],
-
         comparing: [],
-
         sorted: arr.map((_, index) => index),
-
-        keyIndex: null,
-
         message: "Insertion Sort completed successfully."
-
     });
-
 
     return steps;
 }
+// ============================================
+// 11. SORT ANIMATION PLAYER
+// ============================================
 
-
-// 9. ANIMATION PLAYER
 function playSort() {
-
     if (isPaused || !isSorting) return;
 
-    if (currentStep >= sortingSteps.length) {
+    const nextIndex = currentStep + 1;
+
+    if (nextIndex >= sortingSteps.length) {
         finishSort();
         return;
     }
 
-    const step = sortingSteps[currentStep];
-
-    if (step.type === "compare") {
-        comparisonCount++;
-    }
-
-    if (step.type === "swap") {
-        swapCount++;
-    }
-
-    renderArray(
-        step.array,
-        step.comparing || [],
-        step.sorted || [],
-        (step.type === "swap" || step.type === "shift")
-            ? (step.comparing || [])
-            : [],
-        step.minimumIndex ?? null,
-        step.keyIndex ?? null
-    );
-
-    currentStep++;
-
-    updateCounters();
-
-    sortStatus.textContent = step.message;
+    displaySortStep(nextIndex);
 
     const speed = Number(sortSpeed.value);
     const delay = 1100 - speed * 180;
@@ -738,89 +705,68 @@ function playSort() {
 }
 
 
-// 10. START / RESUME
+// ============================================
+// 12. START / RESUME SORTING
+// ============================================
 
 function startSorting() {
-
-    // Resume sorting
-
-    if (isPaused) {
-
+    if (isPaused && sortingSteps.length) {
         isPaused = false;
+        isSorting = true;
 
         startSortButton.disabled = true;
-
         startSortButton.textContent = "Sorting...";
-
         pauseSortButton.disabled = false;
 
         playSort();
-
         return;
     }
-
 
     if (isSorting) return;
 
-
     if (currentArray.length < 2) {
-
         sortStatus.textContent =
             "Generate an array or enter at least two numbers first.";
-
         return;
     }
 
-
     originalArray = [...currentArray];
 
+    if (algorithmSelect.value === "selection") {
+        sortingSteps = createSelectionSortSteps(originalArray);
+    } else if (algorithmSelect.value === "insertion") {
+        sortingSteps = createInsertionSortSteps(originalArray);
+    } else {
+        sortingSteps = createBubbleSortSteps(originalArray);
+    }
 
-   if (algorithmSelect.value === "selection") {
-
-    sortingSteps = createSelectionSortSteps(originalArray);
-
-} else if (algorithmSelect.value === "insertion") {
-
-    sortingSteps = createInsertionSortSteps(originalArray);
-
-} else {
-
-    sortingSteps = createBubbleSortSteps(originalArray);
-}
-
-
-    currentStep = 0;
-
+    currentStep = -1;
     comparisonCount = 0;
     swapCount = 0;
 
     isSorting = true;
     isPaused = false;
 
-
     setInputState(true);
 
     startSortButton.disabled = true;
-
     startSortButton.textContent = "Sorting...";
-
     pauseSortButton.disabled = false;
 
-
     updateCounters();
+    updateSortStepButtons();
 
-    sortStatus.textContent =
-        `${getAlgorithmName()} started.`;
-
+    sortStatus.textContent = `${getAlgorithmName()} started.`;
 
     playSort();
 }
 
 
-// 11. PAUSE
+// ============================================
+// 13. PAUSE SORTING
+// ============================================
 
 function pauseSorting() {
-
     if (!isSorting || isPaused) return;
 
     stopAnimation();
@@ -828,7 +774,6 @@ function pauseSorting() {
     isPaused = true;
 
     startSortButton.disabled = false;
-
     startSortButton.textContent = "Resume Sorting";
 
     pauseSortButton.disabled = true;
@@ -837,10 +782,11 @@ function pauseSorting() {
 }
 
 
-// 12. FINISH
+// ============================================
+// 14. FINISH SORTING
+// ============================================
 
 function finishSort() {
-
     stopAnimation();
 
     isSorting = false;
@@ -848,144 +794,188 @@ function finishSort() {
 
     setInputState(false);
 
+    if (sortingSteps.length) {
+        currentStep = sortingSteps.length - 1;
 
-    currentArray = [
-        ...sortingSteps[sortingSteps.length - 1].array
-    ];
+        const finalStep = sortingSteps[currentStep];
 
+        currentArray = [...finalStep.array];
 
-    renderArray(
-        currentArray,
-        [],
-        currentArray.map((_, index) => index)
-    );
+        renderArray(
+            currentArray,
+            [],
+            currentArray.map((_, index) => index)
+        );
 
+        updateSortCodeHighlight(finalStep);
+    }
 
     startSortButton.disabled = false;
-
     pauseSortButton.disabled = true;
 
     updateStartButtonLabel();
+    updateCounters();
+    updateSortStepButtons();
 
     sortStatus.textContent =
         `${getAlgorithmName()} completed successfully.`;
 }
 
 
-// 13. RESET
+// ============================================
+// 15. RESET SORTING
+// ============================================
 
 function resetSorting() {
-
     stopAnimation();
 
     isSorting = false;
     isPaused = false;
 
-    currentStep = 0;
-
+    currentStep = -1;
     comparisonCount = 0;
     swapCount = 0;
 
     sortingSteps = [];
-
-
     currentArray = [...originalArray];
 
     renderArray(currentArray);
 
-
     setInputState(false);
 
     startSortButton.disabled = false;
-
     pauseSortButton.disabled = true;
 
-    updateStartButtonLabel();
+    previousSortStepButton.disabled = true;
+    nextSortStepButton.disabled = true;
 
+    updateStartButtonLabel();
     updateCounters();
+
+    renderSortPseudocode();
 
     sortStatus.textContent =
         "Array reset. Ready to sort.";
 }
 
 
-// 14. EVENT LISTENERS
+// ============================================
+// 16. PREVIOUS / NEXT NAVIGATION
+// ============================================
+
+function showPreviousSortStep() {
+    if (!sortingSteps.length || currentStep <= 0) return;
+
+    pauseForManualNavigation();
+
+    displaySortStep(currentStep - 1);
+}
+
+
+function showNextSortStep() {
+    if (
+        !sortingSteps.length ||
+        currentStep >= sortingSteps.length - 1
+    ) return;
+
+    pauseForManualNavigation();
+
+    displaySortStep(currentStep + 1);
+
+    if (currentStep === sortingSteps.length - 1) {
+        isSorting = false;
+        isPaused = false;
+
+        setInputState(false);
+
+        startSortButton.disabled = false;
+        pauseSortButton.disabled = true;
+
+        updateStartButtonLabel();
+
+        sortStatus.textContent =
+            `${getAlgorithmName()} completed successfully.`;
+    }
+}
+
+
+// ============================================
+// 17. SORT EVENT LISTENERS
+// ============================================
 
 generateArrayButton.addEventListener(
     "click",
     generateRandomArray
 );
 
-
 arraySize.addEventListener("input", () => {
-
     arraySizeValue.textContent = arraySize.value;
-
 });
-
 
 arrayForm.addEventListener("submit", event => {
-
     event.preventDefault();
-
     useCustomArray();
-
 });
-
 
 startSortButton.addEventListener(
     "click",
     startSorting
 );
 
-
 pauseSortButton.addEventListener(
     "click",
     pauseSorting
 );
-
 
 resetSortButton.addEventListener(
     "click",
     resetSorting
 );
 
+previousSortStepButton.addEventListener(
+    "click",
+    showPreviousSortStep
+);
+
+nextSortStepButton.addEventListener(
+    "click",
+    showNextSortStep
+);
 
 algorithmSelect.addEventListener("change", () => {
-
     if (isSorting) {
         resetSorting();
     }
 
     updateStartButtonLabel();
-
     updateComplexity();
+    renderSortPseudocode();
 
     sortStatus.textContent =
         `${getAlgorithmName()} selected.`;
-
 });
 
 
-// 15. INITIALISE
+// ============================================
+// 18. INITIALISE SORT VISUALISER
+// ============================================
 
 arraySizeValue.textContent = arraySize.value;
 
 renderArray(currentArray);
 
 updateStartButtonLabel();
-
 updateComplexity();
-
 updateCounters();
 
-pauseSortButton.disabled = true;
-// ============================================
-// ALGOLAB — SEARCHING VISUALISER
-// LINEAR SEARCH + BINARY SEARCH
-// ============================================
+renderSortPseudocode();
 
-// 16. SEARCH DOM ELEMENTS
+pauseSortButton.disabled = true;
+previousSortStepButton.disabled = true;
+nextSortStepButton.disabled = true;
+// ============================================
+// 19. SEARCH DOM ELEMENTS
+// ============================================
 
 const searchForm = document.getElementById("searchForm");
 const searchArrayInput = document.getElementById("searchArrayInput");
@@ -994,14 +984,14 @@ const searchTargetInput = document.getElementById("searchTarget");
 const generateSearchArrayButton =
     document.getElementById("generateSearchArray");
 
-const searchArrayMessage =
-    document.getElementById("searchArrayMessage");
+const searchArrayStage =
+    document.getElementById("searchArrayStage");
 
 const searchArrayCount =
     document.getElementById("searchArrayCount");
 
-const searchArrayStage =
-    document.getElementById("searchArrayStage");
+const searchArrayMessage =
+    document.getElementById("searchArrayMessage");
 
 const searchAlgorithmSelect =
     document.getElementById("searchAlgorithmSelect");
@@ -1043,100 +1033,84 @@ const searchSpaceComplexity =
     document.getElementById("searchSpaceComplexity");
 
 
-// 17. SEARCH STATE
+// ============================================
+// 20. SEARCH STATE
+// ============================================
 
 let searchArray = [12, 8, 23, 4, 16, 11, 19, 7];
-
 let originalSearchArray = [...searchArray];
 
 let searchingSteps = [];
-
 let currentSearchStep = 0;
 
 let searchTimer = null;
 
 let isSearching = false;
-
 let isSearchPaused = false;
 
 let searchComparisonCount = 0;
 
 
-// 18. SEARCH HELPERS
+// ============================================
+// 21. SEARCH HELPERS
+// ============================================
 
 function getSearchAlgorithmName() {
-
     return searchAlgorithmSelect.value === "binary"
         ? "Binary Search"
         : "Linear Search";
-
 }
 
 
 function updateSearchButtonLabel() {
-
     startSearchButton.textContent =
         `Start ${getSearchAlgorithmName()} →`;
-
 }
 
 
 function updateSearchComplexity() {
-
     if (searchAlgorithmSelect.value === "binary") {
-
         searchBestComplexity.textContent = "O(1)";
         searchAverageComplexity.textContent = "O(log n)";
         searchWorstComplexity.textContent = "O(log n)";
-
     } else {
-
         searchBestComplexity.textContent = "O(1)";
         searchAverageComplexity.textContent = "O(n)";
         searchWorstComplexity.textContent = "O(n)";
-
     }
 
     searchSpaceComplexity.textContent = "O(1)";
-
 }
 
 
 function updateSearchCounters() {
-
     searchStepCounter.textContent =
         `STEP ${currentSearchStep} / ${searchingSteps.length}`;
 
     searchComparisonCounter.textContent =
         `COMPARISONS: ${searchComparisonCount}`;
-
 }
 
 
 function stopSearchAnimation() {
-
     if (searchTimer !== null) {
-
         clearTimeout(searchTimer);
         searchTimer = null;
-
     }
-
 }
 
 
 function setSearchInputState(disabled) {
-
     searchArrayInput.disabled = disabled;
     searchTargetInput.disabled = disabled;
-
     generateSearchArrayButton.disabled = disabled;
     searchAlgorithmSelect.disabled = disabled;
-
 }
 
 
-// 19. SEARCH ARRAY RENDERING
+// ============================================
+// 22. SEARCH ARRAY RENDERING
+// ============================================
 
 function renderSearchArray(
     values,
@@ -1144,33 +1118,26 @@ function renderSearchArray(
     foundIndex = null,
     eliminated = []
 ) {
-
     searchArrayStage.innerHTML = "";
 
     if (!values || values.length === 0) {
-
         searchArrayCount.textContent = "0 ELEMENTS";
 
         searchArrayStage.innerHTML =
             '<p class="empty-state">Your array will appear here.</p>';
 
         return;
-
     }
 
     const maximum = Math.max(...values);
     const minimum = Math.min(...values);
-
     const range = maximum - minimum || 1;
 
     values.forEach((value, index) => {
-
         const item = document.createElement("div");
-
         item.className = "array-bar-item";
 
         const bar = document.createElement("div");
-
         bar.className = "array-bar";
 
         const height = Math.max(
@@ -1179,7 +1146,6 @@ function renderSearchArray(
         );
 
         bar.style.height = `${height}%`;
-
         bar.textContent = value;
 
         if (eliminated.includes(index)) {
@@ -1195,43 +1161,35 @@ function renderSearchArray(
         }
 
         const label = document.createElement("span");
-
         label.className = "array-bar-index";
-
         label.textContent = index;
 
         item.append(bar, label);
-
         searchArrayStage.appendChild(item);
-
     });
 
     searchArrayCount.textContent =
         `${values.length} ELEMENTS`;
-
 }
 
 
-// 20. LOAD AND GENERATE ARRAY
+// ============================================
+// 23. SEARCH ARRAY LOADING
+// ============================================
 
 function clearSearchState() {
-
     stopSearchAnimation();
 
     searchingSteps = [];
-
     currentSearchStep = 0;
-
     searchComparisonCount = 0;
 
     isSearching = false;
-
     isSearchPaused = false;
 
     setSearchInputState(false);
 
     startSearchButton.disabled = false;
-
     pauseSearchButton.disabled = true;
 
     updateSearchButtonLabel();
@@ -1239,14 +1197,11 @@ function clearSearchState() {
     searchResult.textContent = "RESULT: NOT STARTED";
 
     updateSearchCounters();
-
 }
 
 
 function loadSearchArray(values, message) {
-
     searchArray = [...values];
-
     originalSearchArray = [...values];
 
     clearSearchState();
@@ -1254,23 +1209,18 @@ function loadSearchArray(values, message) {
     renderSearchArray(searchArray);
 
     searchArrayMessage.textContent = message;
-
     searchStatus.textContent = "Ready to search.";
-
 }
 
 
 function generateRandomSearchArray() {
-
     if (isSearching) return;
 
-    // If custom values are entered, load them
     if (searchArrayInput.value.trim() !== "") {
         useCustomSearchArray();
         return;
     }
 
-    // Otherwise, generate a random array
     const values = Array.from(
         { length: 8 },
         () => Math.floor(Math.random() * 90) + 10
@@ -1280,23 +1230,18 @@ function generateRandomSearchArray() {
         values,
         "Random search array generated successfully."
     );
-
 }
 
 
 function useCustomSearchArray() {
-
     if (isSearching) return;
 
     const raw = searchArrayInput.value.trim();
 
     if (!raw) {
-
         searchArrayMessage.textContent =
             "Enter numbers separated by commas.";
-
         return;
-
     }
 
     const parts = raw.split(",").map(value => value.trim());
@@ -1309,12 +1254,9 @@ function useCustomSearchArray() {
         );
 
     if (!valid) {
-
         searchArrayMessage.textContent =
             "Please enter 2–20 valid numbers separated by commas.";
-
         return;
-
     }
 
     const values = parts.map(Number);
@@ -1323,84 +1265,61 @@ function useCustomSearchArray() {
         values,
         "Custom search array loaded successfully."
     );
-
 }
 
 
-// 21. LINEAR SEARCH
+// ============================================
+// 24. LINEAR SEARCH STEP GENERATOR
+// ============================================
 
 function createLinearSearchSteps(values, target) {
-
     const steps = [];
 
     for (let i = 0; i < values.length; i++) {
-
         steps.push({
-
             type: "compare",
-
             array: [...values],
-
             currentIndex: i,
-
             eliminated: [],
-
             message:
                 `Checking index ${i}: comparing ${values[i]} with ${target}.`
-
         });
 
         if (values[i] === target) {
-
             steps.push({
-
                 type: "found",
-
                 array: [...values],
-
                 foundIndex: i,
-
                 eliminated: [],
-
                 message: `Target ${target} found at index ${i}.`
-
             });
 
             return steps;
-
         }
-
     }
 
     steps.push({
-
         type: "not-found",
-
         array: [...values],
-
         eliminated: [],
-
         message: `Target ${target} was not found.`
-
     });
 
     return steps;
-
 }
 
 
-// 22. BINARY SEARCH
+// ============================================
+// 25. BINARY SEARCH STEP GENERATOR
+// ============================================
 
 function createBinarySearchSteps(values, target) {
-
     const steps = [];
 
     let low = 0;
-
     let high = values.length - 1;
 
     while (low <= high) {
-
         const mid = Math.floor((low + high) / 2);
 
         const eliminated = values
@@ -1408,104 +1327,70 @@ function createBinarySearchSteps(values, target) {
             .filter(index => index < low || index > high);
 
         steps.push({
-
             type: "compare",
-
             array: [...values],
-
             currentIndex: mid,
-
             eliminated,
-
             message:
                 `Low = ${low}, High = ${high}, Mid = ${mid}. Checking ${values[mid]}.`
-
         });
 
         if (values[mid] === target) {
-
             steps.push({
-
                 type: "found",
-
                 array: [...values],
-
                 foundIndex: mid,
-
                 eliminated,
-
                 message: `Target ${target} found at index ${mid}.`
-
             });
 
             return steps;
-
         }
 
         if (values[mid] < target) {
-
             low = mid + 1;
-
         } else {
-
             high = mid - 1;
-
         }
 
         steps.push({
-
             type: "eliminate",
-
             array: [...values],
-
             eliminated: values
                 .map((_, index) => index)
                 .filter(index => index < low || index > high),
-
             message:
-                `Eliminating the unnecessary half of the array.`
-
+                "Eliminating the unnecessary half of the array."
         });
-
     }
 
     steps.push({
-
         type: "not-found",
-
         array: [...values],
-
         eliminated: values.map((_, index) => index),
-
         message: `Target ${target} was not found.`
-
     });
 
     return steps;
-
 }
 
 
-// 23. SEARCH ANIMATION
+// ============================================
+// 26. SEARCH ANIMATION PLAYER
+// ============================================
 
 function playSearch() {
-
     if (isSearchPaused || !isSearching) return;
 
     if (currentSearchStep >= searchingSteps.length) {
-
         finishSearch();
-
         return;
-
     }
 
     const step = searchingSteps[currentSearchStep];
 
     if (step.type === "compare") {
-
         searchComparisonCount++;
-
     }
 
     renderSearchArray(
@@ -1522,78 +1407,62 @@ function playSearch() {
     searchStatus.textContent = step.message;
 
     if (step.type === "found") {
-
         searchResult.textContent =
             `RESULT: FOUND AT INDEX ${step.foundIndex}`;
-
     }
 
     if (step.type === "not-found") {
-
         searchResult.textContent = "RESULT: NOT FOUND";
-
     }
 
     const delay = 1100 - Number(searchSpeed.value) * 180;
 
     searchTimer = setTimeout(() => {
-
         searchTimer = null;
 
         if (!isSearchPaused && isSearching) {
-
             playSearch();
-
         }
-
     }, delay);
-
 }
 
 
-// 24. FINISH SEARCH
+// ============================================
+// 27. FINISH SEARCH
+// ============================================
 
 function finishSearch() {
-
     stopSearchAnimation();
 
     isSearching = false;
-
     isSearchPaused = false;
 
     setSearchInputState(false);
 
     startSearchButton.disabled = false;
-
     pauseSearchButton.disabled = true;
 
     updateSearchButtonLabel();
 
     searchStatus.textContent = "Search completed.";
-
 }
 
 
-// 25. START SEARCH
+// ============================================
+// 28. START SEARCH
+// ============================================
 
 function startSearching() {
-
-    // Resume
-
     if (isSearchPaused) {
-
         isSearchPaused = false;
 
         startSearchButton.disabled = true;
-
         startSearchButton.textContent = "Searching...";
 
         pauseSearchButton.disabled = false;
 
         playSearch();
-
         return;
-
     }
 
     if (isSearching) return;
@@ -1604,27 +1473,22 @@ function startSearching() {
         rawTarget === "" ||
         !Number.isFinite(Number(rawTarget))
     ) {
-
         searchStatus.textContent =
             "Enter a valid target value first.";
 
         searchTargetInput.focus();
-
         return;
-
     }
 
     const target = Number(rawTarget);
 
     if (searchAlgorithmSelect.value === "binary") {
-
         const isAscending = searchArray.every(
             (value, index) =>
                 index === 0 || searchArray[index - 1] <= value
         );
 
         if (!isAscending) {
-
             searchStatus.textContent =
                 "Binary Search requires an ascending array.";
 
@@ -1632,33 +1496,26 @@ function startSearching() {
                 "Your array is not sorted in ascending order.";
 
             return;
-
         }
 
         searchingSteps =
             createBinarySearchSteps(searchArray, target);
-
     } else {
-
         searchingSteps =
             createLinearSearchSteps(searchArray, target);
-
     }
 
     currentSearchStep = 0;
-
     searchComparisonCount = 0;
 
     searchResult.textContent = "RESULT: SEARCHING";
 
     isSearching = true;
-
     isSearchPaused = false;
 
     setSearchInputState(true);
 
     startSearchButton.disabled = true;
-
     startSearchButton.textContent = "Searching...";
 
     pauseSearchButton.disabled = false;
@@ -1669,14 +1526,14 @@ function startSearching() {
         `${getSearchAlgorithmName()} started.`;
 
     playSearch();
-
 }
 
 
-// 26. PAUSE SEARCH
+// ============================================
+// 29. PAUSE SEARCH
+// ============================================
 
 function pauseSearching() {
-
     if (!isSearching || isSearchPaused) return;
 
     stopSearchAnimation();
@@ -1684,28 +1541,25 @@ function pauseSearching() {
     isSearchPaused = true;
 
     startSearchButton.disabled = false;
-
     startSearchButton.textContent = "Resume Search";
 
     pauseSearchButton.disabled = true;
 
     searchStatus.textContent = "Search paused.";
-
 }
 
 
-// 27. RESET SEARCH
+// ============================================
+// 30. RESET SEARCH
+// ============================================
 
 function resetSearching() {
-
     stopSearchAnimation();
 
     isSearching = false;
-
     isSearchPaused = false;
 
     currentSearchStep = 0;
-
     searchComparisonCount = 0;
 
     searchingSteps = [];
@@ -1715,7 +1569,6 @@ function resetSearching() {
     setSearchInputState(false);
 
     startSearchButton.disabled = false;
-
     pauseSearchButton.disabled = true;
 
     updateSearchButtonLabel();
@@ -1728,73 +1581,61 @@ function resetSearching() {
 
     searchStatus.textContent =
         "Array reset. Ready to search.";
-
 }
 
 
-// 28. EVENT LISTENERS
+// ============================================
+// 31. SEARCH EVENT LISTENERS
+// ============================================
 
 searchForm.addEventListener("submit", event => {
-
     event.preventDefault();
-
     useCustomSearchArray();
-
 });
-
 
 generateSearchArrayButton.addEventListener(
     "click",
     generateRandomSearchArray
 );
 
-
 startSearchButton.addEventListener(
     "click",
     startSearching
 );
-
 
 pauseSearchButton.addEventListener(
     "click",
     pauseSearching
 );
 
-
 resetSearchButton.addEventListener(
     "click",
     resetSearching
 );
 
-
 searchAlgorithmSelect.addEventListener("change", () => {
-
     if (isSearching) {
-
         resetSearching();
-
     }
 
     updateSearchButtonLabel();
-
     updateSearchComplexity();
 
     searchResult.textContent = "RESULT: NOT STARTED";
 
     searchStatus.textContent =
         `${getSearchAlgorithmName()} selected.`;
-
 });
 
 
-// 29. INITIALISE SEARCH VISUALISER
+// ============================================
+// 32. INITIALISE SEARCH VISUALISER
+// ============================================
 
 renderSearchArray(searchArray);
 
 updateSearchButtonLabel();
-
 updateSearchComplexity();
-
 updateSearchCounters();
 
 pauseSearchButton.disabled = true;

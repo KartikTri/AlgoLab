@@ -104,8 +104,20 @@
                     <span class="visual-label">ARRAY / LIVE VIEW</span>
                     <span class="array-count" id="arrayCount">0 ELEMENTS</span>
                 </div>
-                <div class="bar-stage" id="arrayStage" aria-label="Array visualisation">
-                    <p class="empty-state">Your array will appear here.</p>
+                <div class="visualiser-code-layout">
+                    <div class="bar-stage" id="arrayStage" aria-label="Array visualisation">
+                        <p class="empty-state">Your array will appear here.</p>
+                    </div>
+
+                    <aside class="code-explanation-panel" aria-label="Algorithm pseudocode">
+                        <div class="code-panel-heading">
+                            <span class="visual-label">HOW IT WORKS</span>
+                            <span class="code-language-label">PSEUDOCODE</span>
+                        </div>
+                        <h3 id="sortCodeTitle">Bubble Sort</h3>
+                        <pre class="algorithm-code" id="sortCodePanel"></pre>
+                        <p class="code-explanation-status" id="sortCodeExplanation">Choose an algorithm and start the visualisation.</p>
+                    </aside>
                 </div>
 
                 <div class="algorithm-controls">
@@ -120,6 +132,8 @@
                     <div class="control-buttons">
                         <button id="startSort" class="button button-primary" type="button">Start Bubble Sort →</button>
                         <button id="pauseSort" class="button control-secondary" type="button" disabled>Pause</button>
+                        <button id="previousSortStep" class="button control-secondary" type="button" disabled>← Previous</button>
+                        <button id="nextSortStep" class="button control-secondary" type="button" disabled>Next →</button>
                         <button id="resetSort" class="button control-secondary" type="button">Reset</button>
                     </div>
                     <div class="speed-control">
