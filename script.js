@@ -743,7 +743,7 @@ function startSorting() {
         return;
     }
 
-    originalArray = [...currentArray];
+    
 
     if (algorithmSelect.value === "selection") {
         sortingSteps = createSelectionSortSteps(originalArray);
@@ -958,16 +958,17 @@ nextSortStepButton.addEventListener(
 );
 
 algorithmSelect.addEventListener("change", () => {
-    if (isSorting) {
-        resetSorting();
-    }
 
+    // Always restore the user's original array
+    resetSorting();
+
+    // Update algorithm-specific information
     updateStartButtonLabel();
     updateComplexity();
     renderSortPseudocode();
 
     sortStatus.textContent =
-        `${getAlgorithmName()} selected.`;
+        `${getAlgorithmName()} selected. Ready to sort.`;
 });
 
 
