@@ -23,6 +23,8 @@ Explore three fundamental sorting algorithms:
 **Interactive Features:**
 - Generate random arrays.
 - Enter custom array elements.
+- Support for positive numbers, negative numbers and decimals.
+- Input validation for custom arrays.
 - Watch sorting algorithms execute automatically.
 - Navigate through execution using Previous and Next.
 - Pause, resume and reset execution.
@@ -41,8 +43,9 @@ Understand how searching algorithms locate elements:
 - Generate random arrays.
 - Enter custom arrays.
 - Specify a target value.
+- Support for positive numbers, negative numbers and decimals.
+- Input validation for arrays and search targets.
 - Watch each comparison visually.
-- Navigate execution step by step.
 - Pause, resume and reset execution.
 - Track comparisons and execution steps.
 - Validate sorted arrays before Binary Search.
