@@ -2,88 +2,118 @@
 
 ### See the Logic. Understand the Algorithm.
 
-AlgoLab is an interactive Data Structures and Algorithms playground designed to make programming concepts easier to understand through visualisation, animation and hands-on experimentation.
+AlgoLab is an interactive Data Structures and Algorithms (DSA) playground built to make algorithmic concepts easier to understand through visualisation, step-by-step execution and hands-on experimentation.
 
-Instead of simply reading about algorithms, users can explore how they work, observe individual operations and understand their execution step by step.
+Rather than only reading pseudocode, users can enter their own data, run algorithms and observe how elements are compared, moved and found.
 
-**Live Website:** https://kartiktri.github.io/AlgoLab/
+**Live Demo:** https://kartiktri.github.io/AlgoLab/  
+**Source Code:** https://github.com/KartikTri/AlgoLab
+
+---
+
+## Preview
+
+### Home page
+
+| Dark mode | Light mode |
+|---|---|
+| ![AlgoLab homepage in dark mode](assets/screenshots/homepage-dark.webp) | ![AlgoLab homepage in light mode](assets/screenshots/homepage-light.webp) |
+
+### Interactive visualisers
+
+**Sorting visualiser**
+
+![Sorting visualiser](assets/screenshots/sorting-visualiser.webp)
+
+**Searching visualiser**
+
+![Searching visualiser](assets/screenshots/searching-visualiser.webp)
+
+### Explore topics
+
+![Explore AlgoLab topics](assets/screenshots/explore-topics.webp)
 
 ---
 
 ## Features
 
-### Sorting Visualiser
+### Sorting visualiser
 
-Explore three fundamental sorting algorithms:
+Explore and compare three sorting algorithms:
 
 - Bubble Sort
 - Selection Sort
 - Insertion Sort
 
-**Interactive Features:**
-- Generate random arrays.
-- Enter custom array elements.
-- Support for positive numbers, negative numbers and decimals.
-- Input validation for custom arrays.
-- Watch sorting algorithms execute automatically.
-- Navigate through execution using Previous and Next.
-- Pause, resume and reset execution.
+**What you can do:**
+- Generate random arrays or enter custom values.
+- Work with positive numbers, negative numbers and decimals.
+- Get input validation for custom arrays.
+- Watch the algorithm execute step by step.
+- Move through execution with Previous and Next controls.
+- Play, pause, resume and reset a visualisation.
 - Adjust animation speed.
 - Track comparisons, swaps and execution steps.
-- View time and space complexity.
+- Review time and space complexity.
+- Follow the pseudocode alongside the visualisation.
 
-### Searching Visualiser
+### Searching visualiser
 
-Understand how searching algorithms locate elements:
+See how search algorithms locate a target in an array:
 
 - Linear Search
 - Binary Search
 
-**Interactive Features:**
-- Generate random arrays.
-- Enter custom arrays.
-- Specify a target value.
-- Support for positive numbers, negative numbers and decimals.
-- Input validation for arrays and search targets.
-- Watch each comparison visually.
-- Pause, resume and reset execution.
+**What you can do:**
+- Generate random arrays or enter custom values.
+- Set a target value to search for.
+- Work with positive numbers, negative numbers and decimals.
+- Get input validation for arrays and search targets.
+- Observe comparisons during execution.
+- Play, pause and reset a visualisation.
 - Track comparisons and execution steps.
-- Validate sorted arrays before Binary Search.
+- Check that an array is sorted before running Binary Search.
+
+### Interface
+
+- Dark mode and light mode.
+- Responsive layout for different screen sizes.
+- Navigation between the main learning areas.
 
 ---
 
-## Technology Stack
+## Built With
 
-| Technology | Purpose |
+| Technology | Use |
 |---|---|
-| HTML5 | Structure and content |
-| CSS3 | Styling, layout and animations |
+| HTML5 | Page structure and content |
+| CSS3 | Layout, styling and visual effects |
 | JavaScript | Algorithm logic and interactivity |
 | Git | Version control |
 | GitHub | Source code hosting |
-| GitHub Pages | Deployment |
+| GitHub Pages | Live deployment |
 
 ---
 
-## Getting Started
+## Run Locally
 
-To run AlgoLab locally:
+You can run AlgoLab on your computer:
 
-**1. Clone the repository**
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/KartikTri/AlgoLab.git
+   ```
 
-```bash
-git clone https://github.com/KartikTri/AlgoLab.git
-```
+2. **Move into the project directory**
+   ```bash
+   cd AlgoLab
+   ```
 
-**2. Open the project folder**
+3. **Open the project**
 
-```bash
-cd AlgoLab
-```
+   Open the folder in Visual Studio Code and launch `index.html` with the Live Server extension.
 
-**3. Launch the project**
-
-Open the folder in Visual Studio Code and run `index.html` using Live Server.
+No framework or package installation is currently required.
 
 ---
 
@@ -91,7 +121,13 @@ Open the folder in Visual Studio Code and run `index.html` using Live Server.
 
 ```text
 AlgoLab/
-│
+├── assets/
+│   └── screenshots/
+│       ├── homepage-dark.webp
+│       ├── homepage-light.webp
+│       ├── sorting-visualiser.webp
+│       ├── searching-visualiser.webp
+│       └── explore-topics.webp
 ├── index.html
 ├── style.css
 ├── script.js
@@ -100,26 +136,25 @@ AlgoLab/
 
 ---
 
-## What's Next?
+## Roadmap
 
-AlgoLab is actively being developed. Planned improvements include:
+AlgoLab is a work in progress. Planned additions include:
 
 - Merge Sort and Quick Sort visualisations.
 - Linked List visualiser.
 - Stack and Queue visualisers.
-- Tree and Graph visualisations.
-- More interactive algorithm explanations.
-- Further UI and accessibility improvements.
+- Tree and Graph visualisers.
+- More guided explanations and learning resources.
+- Further usability and accessibility improvements.
 
 ---
 
-## Author
+## About
 
-**Kartik Trivedi**
-
+**Kartik Trivedi**  
 B.Tech CSE Student | Learning by Building
 
-GitHub: https://github.com/KartikTri
+- GitHub: https://github.com/KartikTri
 
 ---
 
