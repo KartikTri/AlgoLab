@@ -602,17 +602,20 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity:
 .algorithm-code {
     display: block;
     margin: 0;
-    overflow-x: auto;
+    overflow-x: hidden;
     color: var(--muted);
     font: 11px/2 var(--font-mono);
-    white-space: pre;
+    white-space: normal;
 }
 
 .code-line {
     display: flex;
-    min-width: max-content;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     padding: 0 8px;
     border-left: 2px solid transparent;
+    white-space: normal;
     transition: background-color 140ms ease, color 140ms ease;
 }
 
@@ -658,23 +661,11 @@ button:disabled, input:disabled, select:disabled { cursor: not-allowed; opacity:
 }
 
 
-.code-line {
+/* Keep pseudocode inside its panel without a horizontal scrollbar. */
+.code-line-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 12px;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.code-line-content {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-.code-line {
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.code-line-content {
-    flex: 1;
-    min-width: 0;
-    white-space: pre-wrap !important;
     overflow-wrap: anywhere;
 }
