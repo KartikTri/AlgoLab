@@ -1662,7 +1662,59 @@ if (searchAlgorithmSelect) {
 
     pauseSearchButton.disabled = true;
 }
+// ============================================
+// 33. THEME SWITCHER
+// ============================================
 
+(() => {
+    const themeToggle = document.getElementById("themeToggle");
+
+    if (!themeToggle) return;
+
+    const root = document.documentElement;
+    const icon = themeToggle.querySelector(".theme-toggle-icon");
+    const label = themeToggle.querySelector(".theme-toggle-label");
+
+    // Apply selected theme
+    function applyTheme(theme) {
+
+        const isLight = theme === "light";
+
+        root.dataset.theme = isLight ? "light" : "dark";
+
+        themeToggle.setAttribute("aria-pressed", String(isLight));
+
+        themeToggle.setAttribute(
+            "aria-label",
+            isLight ? "Switch to dark mode" : "Switch to light mode"
+        );
+
+        if (icon) {
+            icon.textContent = isLight ? "☾" : "☼";
+        }
+
+        if (label) {
+            label.textContent = isLight ? "Dark mode" : "Light mode";
+        }
+    }
+
+    // Load previously saved theme
+    const savedTheme = localStorage.getItem("algolab-theme");
+
+    applyTheme(savedTheme === "light" ? "light" : "dark");
+
+    // Switch theme on button click
+    themeToggle.addEventListener("click", () => {
+
+        const nextTheme =
+            root.dataset.theme === "light" ? "dark" : "light";
+
+        localStorage.setItem("algolab-theme", nextTheme);
+
+        applyTheme(nextTheme);
+    });
+
+})();
 
 // ============================================
 // END OF ALGOLAB SCRIPT

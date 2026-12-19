@@ -8,6 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem("algolab-theme");
+            const theme = savedTheme === "light" ? "light" : "dark";
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,7 +27,14 @@
             <a href="#visualiser">Sorting</a>
             <a href="#search-visualiser">Searching</a>
         </div>
-        <span class="nav-status"><span class="status-dot"></span> IN DEVELOPMENT</span>
+        <div class="nav-actions">
+            <button class="theme-toggle" id="themeToggle" type="button"
+                    aria-label="Switch to light mode" aria-pressed="false">
+                <span class="theme-toggle-icon" aria-hidden="true">☼</span>
+                <span class="theme-toggle-label">Light mode</span>
+            </button>
+            <span class="nav-status"><span class="status-dot"></span> IN DEVELOPMENT</span>
+        </div>
     </nav>
 
     <header class="hero" id="top">
