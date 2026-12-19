@@ -2,6 +2,21 @@
 // ALGOLAB — ARRAY SORTING VISUALISER
 // ============================================
 
+// ============================================
+// SHARED INPUT VALIDATION
+// ============================================
+
+// Accept ordinary signed decimal numbers only.
+// Examples: 12, -5, +3, 2.5, .75, -0.5
+// Reject: empty values, 0x10, 1e3, Infinity, NaN.
+function isValidDecimalNumber(value) {
+    const text = String(value).trim();
+    const decimalPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+
+    return decimalPattern.test(text) && Number.isFinite(Number(text));
+}
+
+
 // 1. DOM ELEMENTS
 
 const arrayForm = document.getElementById("arrayForm");
@@ -297,6 +312,8 @@ function stopAnimation() {
         sortTimer = null;
     }
 }
+
+
 // ============================================
 // 5. ARRAY RENDERING
 // ============================================
@@ -408,13 +425,11 @@ function useCustomArray() {
     const valid =
         parts.length >= 2 &&
         parts.length <= 20 &&
-        parts.every(
-            value => value !== "" && Number.isFinite(Number(value))
-        );
+        parts.every(isValidDecimalNumber);
 
     if (!valid) {
         arrayMessage.textContent =
-            "Please enter 2–20 valid numbers separated by commas.";
+            "Enter 2–20 numbers separated by commas. Decimals and negative values are allowed; empty entries and formats like 1e3 or 0x10 are not.";
         return;
     }
 
@@ -604,8 +619,6 @@ function createSelectionSortSteps(values) {
 
     return steps;
 }
-
-
 // ============================================
 // 10. INSERTION SORT STEP GENERATOR
 // ============================================
@@ -632,7 +645,7 @@ function createInsertionSortSteps(values) {
             steps.push({
                 type: "compare",
                 array: [...arr],
-                comparing: [j],
+                comparing: [j, j + 1],
                 sorted: Array.from({ length: i }, (_, k) => k),
                 keyIndex: i,
                 message: `Comparing ${arr[j]} with key ${key}.`
@@ -646,8 +659,7 @@ function createInsertionSortSteps(values) {
                 comparing: [j, j + 1],
                 sorted: Array.from({ length: i }, (_, k) => k),
                 keyIndex: null,
-                message:
-                    `Shifted ${arr[j + 1]} one position to the right.`
+                message: `Shifted ${arr[j + 1]} one position to the right.`
             });
 
             j--;
@@ -661,8 +673,7 @@ function createInsertionSortSteps(values) {
             comparing: [],
             sorted: Array.from({ length: i + 1 }, (_, k) => k),
             keyIndex: j + 1,
-            message:
-                `Inserted key ${key} at position ${j + 1}.`
+            message: `Inserted key ${key} at index ${j + 1}.`
         });
     }
 
@@ -676,6 +687,8 @@ function createInsertionSortSteps(values) {
 
     return steps;
 }
+
+
 // ============================================
 // 11. SORT ANIMATION PLAYER
 // ============================================
@@ -724,7 +737,7 @@ function startSorting() {
 
     if (isSorting) return;
 
-    if (currentArray.length < 2) {
+    if (!currentArray || currentArray.length < 2) {
         sortStatus.textContent =
             "Generate an array or enter at least two numbers first.";
         return;
@@ -734,9 +747,11 @@ function startSorting() {
 
     if (algorithmSelect.value === "selection") {
         sortingSteps = createSelectionSortSteps(originalArray);
-    } else if (algorithmSelect.value === "insertion") {
+    }
+    else if (algorithmSelect.value === "insertion") {
         sortingSteps = createInsertionSortSteps(originalArray);
-    } else {
+    }
+    else {
         sortingSteps = createBubbleSortSteps(originalArray);
     }
 
@@ -974,12 +989,20 @@ pauseSortButton.disabled = true;
 previousSortStepButton.disabled = true;
 nextSortStepButton.disabled = true;
 // ============================================
-// 19. SEARCH DOM ELEMENTS
+// 19. SEARCHING VISUALISER — DOM ELEMENTS
 // ============================================
 
-const searchForm = document.getElementById("searchForm");
-const searchArrayInput = document.getElementById("searchArrayInput");
-const searchTargetInput = document.getElementById("searchTarget");
+const searchForm =
+    document.getElementById("searchForm");
+
+const searchArrayInput =
+    document.getElementById("searchArrayInput");
+
+const searchTargetInput =
+    document.getElementById("searchTarget");
+
+const searchAlgorithmSelect =
+    document.getElementById("searchAlgorithm");
 
 const generateSearchArrayButton =
     document.getElementById("generateSearchArray");
@@ -992,9 +1015,6 @@ const searchArrayCount =
 
 const searchArrayMessage =
     document.getElementById("searchArrayMessage");
-
-const searchAlgorithmSelect =
-    document.getElementById("searchAlgorithmSelect");
 
 const startSearchButton =
     document.getElementById("startSearch");
@@ -1233,6 +1253,8 @@ function generateRandomSearchArray() {
 }
 
 
+// UPDATED: stricter custom search-array validation
+
 function useCustomSearchArray() {
     if (isSearching) return;
 
@@ -1249,13 +1271,11 @@ function useCustomSearchArray() {
     const valid =
         parts.length >= 2 &&
         parts.length <= 20 &&
-        parts.every(
-            value => value !== "" && Number.isFinite(Number(value))
-        );
+        parts.every(isValidDecimalNumber);
 
     if (!valid) {
         searchArrayMessage.textContent =
-            "Please enter 2–20 valid numbers separated by commas.";
+            "Enter 2–20 numbers separated by commas. Decimals and negative values are allowed; empty entries and formats like 1e3 or 0x10 are not.";
         return;
     }
 
@@ -1291,7 +1311,8 @@ function createLinearSearchSteps(values, target) {
                 array: [...values],
                 foundIndex: i,
                 eliminated: [],
-                message: `Target ${target} found at index ${i}.`
+                message:
+                    `Target ${target} found at index ${i}.`
             });
 
             return steps;
@@ -1302,7 +1323,8 @@ function createLinearSearchSteps(values, target) {
         type: "not-found",
         array: [...values],
         eliminated: [],
-        message: `Target ${target} was not found.`
+        message:
+            `Target ${target} was not found.`
     });
 
     return steps;
@@ -1341,7 +1363,8 @@ function createBinarySearchSteps(values, target) {
                 array: [...values],
                 foundIndex: mid,
                 eliminated,
-                message: `Target ${target} found at index ${mid}.`
+                message:
+                    `Target ${target} found at index ${mid}.`
             });
 
             return steps;
@@ -1368,13 +1391,12 @@ function createBinarySearchSteps(values, target) {
         type: "not-found",
         array: [...values],
         eliminated: values.map((_, index) => index),
-        message: `Target ${target} was not found.`
+        message:
+            `Target ${target} was not found.`
     });
 
     return steps;
 }
-
-
 // ============================================
 // 26. SEARCH ANIMATION PLAYER
 // ============================================
@@ -1397,7 +1419,7 @@ function playSearch() {
         step.array,
         step.currentIndex ?? null,
         step.foundIndex ?? null,
-        step.eliminated || []
+        step.eliminated ?? []
     );
 
     currentSearchStep++;
@@ -1409,21 +1431,19 @@ function playSearch() {
     if (step.type === "found") {
         searchResult.textContent =
             `RESULT: FOUND AT INDEX ${step.foundIndex}`;
-    }
-
-    if (step.type === "not-found") {
+    } else if (step.type === "not-found") {
         searchResult.textContent = "RESULT: NOT FOUND";
     }
 
-    const delay = 1100 - Number(searchSpeed.value) * 180;
+    if (currentSearchStep >= searchingSteps.length) {
+        finishSearch();
+        return;
+    }
 
-    searchTimer = setTimeout(() => {
-        searchTimer = null;
+    const delay =
+        1100 - Number(searchSpeed.value) * 180;
 
-        if (!isSearchPaused && isSearching) {
-            playSearch();
-        }
-    }, delay);
+    searchTimer = setTimeout(playSearch, delay);
 }
 
 
@@ -1442,7 +1462,7 @@ function finishSearch() {
     startSearchButton.disabled = false;
     pauseSearchButton.disabled = true;
 
-    updateSearchButtonLabel();
+    startSearchButton.textContent = "Start Again →";
 
     searchStatus.textContent = "Search completed.";
 }
@@ -1453,13 +1473,13 @@ function finishSearch() {
 // ============================================
 
 function startSearching() {
+    // Resume an already paused search
     if (isSearchPaused) {
         isSearchPaused = false;
+        isSearching = true;
 
+        pauseSearchButton.textContent = "Pause";
         startSearchButton.disabled = true;
-        startSearchButton.textContent = "Searching...";
-
-        pauseSearchButton.disabled = false;
 
         playSearch();
         return;
@@ -1469,31 +1489,30 @@ function startSearching() {
 
     const rawTarget = searchTargetInput.value.trim();
 
-    if (
-        rawTarget === "" ||
-        !Number.isFinite(Number(rawTarget))
-    ) {
+    if (!isValidDecimalNumber(rawTarget)) {
         searchStatus.textContent =
-            "Enter a valid target value first.";
+            "Please enter a valid decimal number as the target.";
 
-        searchTargetInput.focus();
+        searchResult.textContent = "RESULT: INVALID TARGET";
         return;
     }
 
     const target = Number(rawTarget);
 
+    // Binary Search requires an ascending array
     if (searchAlgorithmSelect.value === "binary") {
         const isAscending = searchArray.every(
             (value, index) =>
-                index === 0 || searchArray[index - 1] <= value
+                index === 0 ||
+                searchArray[index - 1] <= value
         );
 
         if (!isAscending) {
             searchStatus.textContent =
-                "Binary Search requires an ascending array.";
+                "Binary Search requires an ascending array. Please enter or generate a sorted array.";
 
-            searchArrayMessage.textContent =
-                "Your array is not sorted in ascending order.";
+            searchResult.textContent =
+                "RESULT: ARRAY NOT SORTED";
 
             return;
         }
@@ -1508,17 +1527,16 @@ function startSearching() {
     currentSearchStep = 0;
     searchComparisonCount = 0;
 
-    searchResult.textContent = "RESULT: SEARCHING";
-
     isSearching = true;
     isSearchPaused = false;
 
     setSearchInputState(true);
 
     startSearchButton.disabled = true;
-    startSearchButton.textContent = "Searching...";
-
     pauseSearchButton.disabled = false;
+    pauseSearchButton.textContent = "Pause";
+
+    searchResult.textContent = "RESULT: SEARCHING";
 
     updateSearchCounters();
 
@@ -1530,20 +1548,28 @@ function startSearching() {
 
 
 // ============================================
-// 29. PAUSE SEARCH
+// 29. PAUSE AND RESUME SEARCH
 // ============================================
 
 function pauseSearching() {
-    if (!isSearching || isSearchPaused) return;
+    if (!isSearching && !isSearchPaused) return;
+
+    if (isSearchPaused) {
+        isSearchPaused = false;
+        isSearching = true;
+
+        pauseSearchButton.textContent = "Pause";
+
+        playSearch();
+        return;
+    }
+
+    isSearchPaused = true;
+    isSearching = false;
 
     stopSearchAnimation();
 
-    isSearchPaused = true;
-
-    startSearchButton.disabled = false;
-    startSearchButton.textContent = "Resume Search";
-
-    pauseSearchButton.disabled = true;
+    pauseSearchButton.textContent = "Resume";
 
     searchStatus.textContent = "Search paused.";
 }
@@ -1554,33 +1580,15 @@ function pauseSearching() {
 // ============================================
 
 function resetSearching() {
-    stopSearchAnimation();
-
-    isSearching = false;
-    isSearchPaused = false;
-
-    currentSearchStep = 0;
-    searchComparisonCount = 0;
-
-    searchingSteps = [];
+    clearSearchState();
 
     searchArray = [...originalSearchArray];
 
-    setSearchInputState(false);
-
-    startSearchButton.disabled = false;
-    pauseSearchButton.disabled = true;
-
-    updateSearchButtonLabel();
-
     renderSearchArray(searchArray);
 
-    updateSearchCounters();
-
-    searchResult.textContent = "RESULT: NOT STARTED";
-
-    searchStatus.textContent =
-        "Array reset. Ready to search.";
+    searchStatus.textContent = "Search reset.";
+    searchArrayMessage.textContent =
+        "Array restored to its original state.";
 }
 
 
@@ -1588,54 +1596,73 @@ function resetSearching() {
 // 31. SEARCH EVENT LISTENERS
 // ============================================
 
-searchForm.addEventListener("submit", event => {
-    event.preventDefault();
-    useCustomSearchArray();
-});
+if (searchForm) {
+    searchForm.addEventListener("submit", event => {
+        event.preventDefault();
+        useCustomSearchArray();
+    });
+}
 
-generateSearchArrayButton.addEventListener(
-    "click",
-    generateRandomSearchArray
-);
+if (generateSearchArrayButton) {
+    generateSearchArrayButton.addEventListener(
+        "click",
+        generateRandomSearchArray
+    );
+}
 
-startSearchButton.addEventListener(
-    "click",
-    startSearching
-);
+if (startSearchButton) {
+    startSearchButton.addEventListener(
+        "click",
+        startSearching
+    );
+}
 
-pauseSearchButton.addEventListener(
-    "click",
-    pauseSearching
-);
+if (pauseSearchButton) {
+    pauseSearchButton.addEventListener(
+        "click",
+        pauseSearching
+    );
+}
 
-resetSearchButton.addEventListener(
-    "click",
-    resetSearching
-);
+if (resetSearchButton) {
+    resetSearchButton.addEventListener(
+        "click",
+        resetSearching
+    );
+}
 
-searchAlgorithmSelect.addEventListener("change", () => {
-    if (isSearching) {
-        resetSearching();
-    }
+if (searchAlgorithmSelect) {
+    searchAlgorithmSelect.addEventListener("change", () => {
+        clearSearchState();
 
-    updateSearchButtonLabel();
-    updateSearchComplexity();
+        renderSearchArray(searchArray);
 
-    searchResult.textContent = "RESULT: NOT STARTED";
+        updateSearchButtonLabel();
+        updateSearchComplexity();
 
-    searchStatus.textContent =
-        `${getSearchAlgorithmName()} selected.`;
-});
+        searchStatus.textContent =
+            `${getSearchAlgorithmName()} selected.`;
+    });
+}
 
 
 // ============================================
 // 32. INITIALISE SEARCH VISUALISER
 // ============================================
 
-renderSearchArray(searchArray);
+if (searchArrayStage) {
+    renderSearchArray(searchArray);
+}
 
-updateSearchButtonLabel();
-updateSearchComplexity();
-updateSearchCounters();
+if (searchAlgorithmSelect) {
+    updateSearchButtonLabel();
+    updateSearchComplexity();
+    updateSearchCounters();
 
-pauseSearchButton.disabled = true;
+    pauseSearchButton.disabled = true;
+}
+
+
+// ============================================
+// END OF ALGOLAB SCRIPT
+// ============================================
