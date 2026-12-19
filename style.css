@@ -974,3 +974,76 @@ body, .site-nav, .hero-visual, .visualiser-section,
     .nav-status { display: flex; }
     .theme-toggle { min-height: 32px; }
 }
+/* =========================================
+   EXPLORE THE LAB
+========================================= */
+
+.explore-section {
+    padding-top: 90px;
+    padding-bottom: 90px;
+}
+
+.explore-section .section-heading {
+    margin-bottom: 40px;
+}
+
+.explore-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.explore-grid .topic-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+}
+
+.explore-grid .card-number {
+    margin-bottom: 28px;
+}
+
+.explore-grid .topic-card h3 {
+    margin-bottom: 14px;
+}
+
+.explore-grid .topic-card p {
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+.explore-grid .card-link {
+    margin-top: auto;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .explore-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .explore-section {
+        padding-top: 60px;
+        padding-bottom: 60px;
+    }
+}
+/* Explore Card Hover Effects */
+
+.explore-grid .topic-card {
+    transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.explore-grid .topic-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+}
+
+.explore-grid .card-link span {
+    display: inline-block;
+    transition: transform 180ms ease;
+}
+
+.explore-grid .topic-card:hover .card-link span {
+    transform: translate(3px, -3px);
+}
